@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://bxny7udoainw2"]
+
+[ext_resource type="Script" uid="uid://fyndhttewipo" path="res://rich_text_edit_inspector.gd" id="1_dg33o"]
+[ext_resource type="Texture2D" uid="uid://dgtfdktp8socl" path="res://assets/bold-solid-full.svg" id="2_ad158"]
+[ext_resource type="Texture2D" uid="uid://3figal6dtsj5" path="res://assets/italic-solid-full.svg" id="3_7ccf0"]
+[ext_resource type="Texture2D" uid="uid://bkrywktvttj7f" path="res://assets/underline-solid-full.svg" id="4_gdr8u"]
+[ext_resource type="Texture2D" uid="uid://duojclf1opxv6" path="res://assets/strikethrough-solid-full.svg" id="5_w7np3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ad158"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[node name="RichTextEditInspector" type="AcceptDialog" unique_id=554079222]
+oversampling_override = 1.0
+title = "Edit Text:"
+initial_position = 2
+size = Vector2i(600, 400)
+visible = true
+script = ExtResource("1_dg33o")
+
+[node name="TabContainer" type="TabContainer" parent="." unique_id=1321433582]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -49.0
+grow_horizontal = 2
+grow_vertical = 2
+current_tab = 0
+
+[node name="Edit" type="VBoxContainer" parent="TabContainer" unique_id=1092403997]
+unique_name_in_owner = true
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Toolbar" type="HBoxContainer" parent="TabContainer/Edit" unique_id=1201183728]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BoldButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=1039346012]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("2_ad158")
+
+[node name="ItalicsButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=213431312]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("3_7ccf0")
+
+[node name="UnderlinedButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=774214704]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("4_gdr8u")
+
+[node name="StrikethroughButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=471002713]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("5_w7np3")
+
+[node name="TextEdit" type="TextEdit" parent="TabContainer/Edit" unique_id=658683647]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+deselect_on_focus_loss_enabled = false
+
+[node name="Preview" type="VBoxContainer" parent="TabContainer" unique_id=1635040869]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="DisabledToolbar" type="HBoxContainer" parent="TabContainer/Preview" unique_id=1151553126]
+layout_mode = 2
+
+[node name="BoldButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=719603364]
+layout_mode = 2
+disabled = true
+icon = ExtResource("2_ad158")
+
+[node name="ItalicsButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1198309261]
+layout_mode = 2
+disabled = true
+icon = ExtResource("3_7ccf0")
+
+[node name="UnderlinedButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1873978714]
+layout_mode = 2
+disabled = true
+icon = ExtResource("4_gdr8u")
+
+[node name="StrikethroughButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1978014689]
+layout_mode = 2
+disabled = true
+icon = ExtResource("5_w7np3")
+
+[node name="PreviewRichTextLabel" type="RichTextLabel" parent="TabContainer/Preview" unique_id=759038331]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ad158")
+bbcode_enabled = true
+
+[connection signal="tab_changed" from="TabContainer" to="." method="_on_tab_container_tab_changed"]

@@ -38,11 +38,11 @@ func _ready() -> void:
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
 	
-	var editor_textedit_normal_stylebox := get_theme_stylebox("normal", "TextEdit")
-	preview_rich_text_label.add_theme_stylebox_override("normal", editor_textedit_normal_stylebox)
+	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
+	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
 
-	preview_rich_text_label.add_theme_constant_override("line_separation", 13)
-	text_edit.add_theme_constant_override("wrap_offset", 0)
+	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
+	text_edit.add_theme_constant_override(&"wrap_offset", 0)
 
 
 func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:

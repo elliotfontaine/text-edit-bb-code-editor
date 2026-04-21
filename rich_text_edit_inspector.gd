@@ -20,15 +20,16 @@ var _tag_buttons: Dictionary = {}
 
 
 func _ready() -> void:
-	_register_tag_button(bold_button, "b", KEY_B)
-	_register_tag_button(italics_button, "i", KEY_I)
-	_register_tag_button(underlined_button, "u", KEY_U)
-	_register_tag_button(strikethrough_button, "s", KEY_S)
+	_register_tag_button(bold_button, "b", KEY_B, "Bold")
+	_register_tag_button(italics_button, "i", KEY_I, "Italics")
+	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
+	_register_tag_button(strikethrough_button, "s", KEY_S, "Strikethrough")
 
 
-func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE) -> void:
+func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:
 	_tag_buttons[button] = tag
 	button.pressed.connect(_on_tag_button_pressed.bind(button))
+	button.tooltip_text = tooltip
 
 	if key != KEY_NONE:
 		var shortcut := Shortcut.new()
@@ -46,23 +47,32 @@ func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE) -> v
 		button.shortcut_context = self
 
 
-func _insert_tags(open_tag: String, close_tag: String) -> void:
-	var from_line := text_edit.get_selection_from_line()
-	var from_col := text_edit.get_selection_from_column()
-	var to_line := text_edit.get_selection_to_line()
-	var to_col := text_edit.get_selection_to_column()
+## Returns selection bounds as a dictionary.
+func _get_selection() -> Dictionary:
+	return {
+		&"text": text_edit.get_selected_text(),
+		&"from_line": text_edit.get_selection_from_line(),
+		&"from_col": text_edit.get_selection_from_column(),
+		&"to_line": text_edit.get_selection_to_line(),
+		&"to_col": text_edit.get_selection_to_column(),
+	}
 
+
+## Replaces the current selection with new text as a single undo operation.
+func _replace_selection(new_text: String) -> void:
+	text_edit.begin_complex_operation()
+	text_edit.delete_selection()
+	text_edit.insert_text_at_caret(new_text)
+	text_edit.end_complex_operation()
+
+
+func _insert_tags(open_tag: String, close_tag: String) -> void:
 	if text_edit.has_selection():
-		var selected := text_edit.get_selected_text()
-		var wrapped := open_tag + selected + close_tag
-		text_edit.begin_complex_operation()
-		text_edit.delete_selection()
-		text_edit.insert_text_at_caret(wrapped)
-		text_edit.end_complex_operation()
-		# Re-select just the inner text (without tags).
+		var sel := _get_selection()
+		_replace_selection(open_tag + sel.text + close_tag)
 		text_edit.select(
-			from_line, from_col + open_tag.length(),
-			to_line, to_col + open_tag.length()
+			sel.from_line, sel.from_col + open_tag.length(),
+			sel.to_line, sel.to_col + open_tag.length()
 		)
 	else:
 		var caret_line := text_edit.get_caret_line()
@@ -73,66 +83,45 @@ func _insert_tags(open_tag: String, close_tag: String) -> void:
 
 
 func _remove_tags(open_tag: String, close_tag: String) -> void:
-	var selected := text_edit.get_selected_text()
-	var from_line := text_edit.get_selection_from_line()
-	var from_col := text_edit.get_selection_from_column()
-	var to_line := text_edit.get_selection_to_line()
-	var to_col := text_edit.get_selection_to_column()
+	var sel := _get_selection()
+	var selected: String = sel.text
 
 	# If selection includes the tags, strip them from the content.
 	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
 		var inner := selected.substr(open_tag.length(),
 				selected.length() - open_tag.length() - close_tag.length())
-		text_edit.begin_complex_operation()
-		text_edit.delete_selection()
-		text_edit.insert_text_at_caret(inner)
-		text_edit.end_complex_operation()
-		text_edit.select(from_line, from_col,
-				from_line, from_col + inner.length())
+		_replace_selection(inner)
+		text_edit.select(sel.from_line, sel.from_col,
+				sel.from_line, sel.from_col + inner.length())
 		return
 
 	# Tags are outside the selection: expand, delete, reinsert inner text.
-	var expanded_from_col := from_col - open_tag.length()
-	var expanded_to_col := to_col + close_tag.length()
-	text_edit.select(from_line, expanded_from_col, to_line, expanded_to_col)
-	text_edit.begin_complex_operation()
-	text_edit.delete_selection()
-	text_edit.insert_text_at_caret(selected)
-	text_edit.end_complex_operation()
-	text_edit.select(from_line, expanded_from_col,
-			to_line, expanded_from_col + selected.length())
+	var expanded_from_col: int = sel.from_col - open_tag.length()
+	text_edit.select(sel.from_line, expanded_from_col,
+			sel.to_line, sel.to_col + close_tag.length())
+	_replace_selection(selected)
+	text_edit.select(sel.from_line, expanded_from_col,
+			sel.to_line, expanded_from_col + selected.length())
 
 
 func _has_surrounding_tags(open_tag: String, close_tag: String) -> bool:
-	#if not text_edit.has_selection():
-		#return false
-
 	var selected := text_edit.get_selected_text()
-
 	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
 		return true
-
-	# Tags are just outside the selection.
-	return _surrounding_tags_match(
-			text_edit.get_selection_from_line(),
-			text_edit.get_selection_from_column(),
-			text_edit.get_selection_to_line(),
-			text_edit.get_selection_to_column(),
-			open_tag, close_tag)
+	var sel := _get_selection()
+	return _surrounding_tags_match(sel, open_tag, close_tag)
 
 
-func _surrounding_tags_match(from_line: int, from_col: int,
-		to_line: int, to_col: int,
-		open_tag: String, close_tag: String) -> bool:
-	var line_before := text_edit.get_line(from_line)
-	if from_col < open_tag.length():
+func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag: String) -> bool:
+	var line_before = text_edit.get_line(selection.from_line)
+	if selection.from_col < open_tag.length():
 		return false
-	var before := line_before.substr(from_col - open_tag.length(), open_tag.length())
+	var before := line_before.substr(selection.from_col - open_tag.length(), open_tag.length())
 
-	var line_after := text_edit.get_line(to_line)
-	if to_col + close_tag.length() > line_after.length():
+	var line_after := text_edit.get_line(selection.to_line)
+	if selection.to_col + close_tag.length() > line_after.length():
 		return false
-	var after := line_after.substr(to_col, close_tag.length())
+	var after := line_after.substr(selection.to_col, close_tag.length())
 
 	return before == open_tag and after == close_tag
 

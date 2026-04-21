@@ -44,21 +44,29 @@ layout_mode = 2
 [node name="BoldButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=1039346012]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
 icon = ExtResource("2_ad158")
 
 [node name="ItalicsButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=213431312]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
 icon = ExtResource("3_7ccf0")
 
 [node name="UnderlinedButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=774214704]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
 icon = ExtResource("4_gdr8u")
 
 [node name="StrikethroughButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=471002713]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
 icon = ExtResource("5_w7np3")
 
 [node name="TextEdit" type="TextEdit" parent="TabContainer/Edit" unique_id=658683647]
@@ -66,6 +74,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 deselect_on_focus_loss_enabled = false
+wrap_mode = 1
 
 [node name="Preview" type="VBoxContainer" parent="TabContainer" unique_id=1635040869]
 unique_name_in_owner = true

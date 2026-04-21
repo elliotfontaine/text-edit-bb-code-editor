@@ -5,6 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://3figal6dtsj5" path="res://assets/italic-solid-full.svg" id="3_7ccf0"]
 [ext_resource type="Texture2D" uid="uid://bkrywktvttj7f" path="res://assets/underline-solid-full.svg" id="4_gdr8u"]
 [ext_resource type="Texture2D" uid="uid://duojclf1opxv6" path="res://assets/strikethrough-solid-full.svg" id="5_w7np3"]
+[ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://assets/GuiTabMenuHl.svg" id="6_7ccf0"]
+[ext_resource type="Texture2D" uid="uid://d1egsd2fescea" path="res://assets/align-left-solid-full.svg" id="6_rxb3r"]
+[ext_resource type="Texture2D" uid="uid://bbyfi0vq1rth2" path="res://assets/align-center-solid-full.svg" id="7_a5q2g"]
+[ext_resource type="Texture2D" uid="uid://cf87dob26g2xf" path="res://assets/align-right-solid-full.svg" id="8_ugr2u"]
+[ext_resource type="Texture2D" uid="uid://c0s3550umn35h" path="res://assets/align-justify-solid-full.svg" id="9_nlrgr"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ad158"]
 content_margin_left = 4.0
@@ -20,96 +25,149 @@ size = Vector2i(600, 400)
 visible = true
 script = ExtResource("1_dg33o")
 
-[node name="TabContainer" type="TabContainer" parent="." unique_id=1321433582]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=45090371]
 offset_left = 8.0
 offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -49.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 592.0
+offset_bottom = 351.0
+
+[node name="TabContainer" type="TabContainer" parent="MarginContainer" unique_id=1321433582]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
 current_tab = 0
 
-[node name="Edit" type="VBoxContainer" parent="TabContainer" unique_id=1092403997]
+[node name="Write" type="VBoxContainer" parent="MarginContainer/TabContainer" unique_id=1092403997]
 unique_name_in_owner = true
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="Toolbar" type="HBoxContainer" parent="TabContainer/Edit" unique_id=1201183728]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="BoldButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=1039346012]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-icon = ExtResource("2_ad158")
-
-[node name="ItalicsButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=213431312]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-icon = ExtResource("3_7ccf0")
-
-[node name="UnderlinedButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=774214704]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-icon = ExtResource("4_gdr8u")
-
-[node name="StrikethroughButton" type="Button" parent="TabContainer/Edit/Toolbar" unique_id=471002713]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
-icon = ExtResource("5_w7np3")
-
-[node name="TextEdit" type="TextEdit" parent="TabContainer/Edit" unique_id=658683647]
+[node name="TextEdit" type="TextEdit" parent="MarginContainer/TabContainer/Write" unique_id=658683647]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 deselect_on_focus_loss_enabled = false
 wrap_mode = 1
 
-[node name="Preview" type="VBoxContainer" parent="TabContainer" unique_id=1635040869]
+[node name="Preview" type="VBoxContainer" parent="MarginContainer/TabContainer" unique_id=1635040869]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="DisabledToolbar" type="HBoxContainer" parent="TabContainer/Preview" unique_id=1151553126]
+[node name="DisabledToolbar" type="HBoxContainer" parent="MarginContainer/TabContainer/Preview" unique_id=1151553126]
+visible = false
 layout_mode = 2
 
-[node name="BoldButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=719603364]
+[node name="BoldButton" type="Button" parent="MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=719603364]
 layout_mode = 2
 disabled = true
 icon = ExtResource("2_ad158")
 
-[node name="ItalicsButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1198309261]
+[node name="ItalicsButton" type="Button" parent="MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1198309261]
 layout_mode = 2
 disabled = true
 icon = ExtResource("3_7ccf0")
 
-[node name="UnderlinedButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1873978714]
+[node name="UnderlinedButton" type="Button" parent="MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1873978714]
 layout_mode = 2
 disabled = true
 icon = ExtResource("4_gdr8u")
 
-[node name="StrikethroughButton" type="Button" parent="TabContainer/Preview/DisabledToolbar" unique_id=1978014689]
+[node name="StrikethroughButton" type="Button" parent="MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1978014689]
 layout_mode = 2
 disabled = true
 icon = ExtResource("5_w7np3")
 
-[node name="PreviewRichTextLabel" type="RichTextLabel" parent="TabContainer/Preview" unique_id=759038331]
+[node name="PreviewRichTextLabel" type="RichTextLabel" parent="MarginContainer/TabContainer/Preview" unique_id=759038331]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+focus_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ad158")
 bbcode_enabled = true
+selection_enabled = true
+deselect_on_focus_loss_enabled = false
 
-[connection signal="tab_changed" from="TabContainer" to="." method="_on_tab_container_tab_changed"]
+[node name="Toolbar" type="HBoxContainer" parent="MarginContainer" unique_id=1201183728]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+alignment = 2
+
+[node name="BoldButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1039346012]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("2_ad158")
+icon_alignment = 1
+
+[node name="ItalicsButton" type="Button" parent="MarginContainer/Toolbar" unique_id=213431312]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("3_7ccf0")
+
+[node name="UnderlinedButton" type="Button" parent="MarginContainer/Toolbar" unique_id=774214704]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("4_gdr8u")
+
+[node name="StrikethroughButton" type="Button" parent="MarginContainer/Toolbar" unique_id=471002713]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("5_w7np3")
+
+[node name="AlignLeftButton" type="Button" parent="MarginContainer/Toolbar" unique_id=2051510259]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("6_rxb3r")
+icon_alignment = 1
+
+[node name="AlignCenterButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1564096349]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("7_a5q2g")
+
+[node name="AlignRightButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1843370128]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("8_ugr2u")
+
+[node name="AlignJustifyButton" type="Button" parent="MarginContainer/Toolbar" unique_id=151037254]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("9_nlrgr")
+
+[node name="MoreToolsButton" type="Button" parent="MarginContainer/Toolbar" unique_id=970514526]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/icon_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.3019608, 0.54509807, 0.8666667, 1)
+icon = ExtResource("6_7ccf0")
+
+[connection signal="tab_changed" from="MarginContainer/TabContainer" to="." method="_on_tab_container_tab_changed"]

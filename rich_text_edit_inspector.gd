@@ -2,7 +2,6 @@ extends AcceptDialog
 
 enum Tabs { EDIT, PREVIEW }
 
-@onready var edit: VBoxContainer = %Edit
 @onready var preview: VBoxContainer = %Preview
 @onready var text_edit: TextEdit = %TextEdit
 @onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
@@ -13,6 +12,12 @@ enum Tabs { EDIT, PREVIEW }
 @onready var italics_button: Button = %ItalicsButton
 @onready var underlined_button: Button = %UnderlinedButton
 @onready var strikethrough_button: Button = %StrikethroughButton
+@onready var align_left_button: Button = %AlignLeftButton
+@onready var align_center_button: Button = %AlignCenterButton
+@onready var align_right_button: Button = %AlignRightButton
+@onready var align_justify_button: Button = %AlignJustifyButton
+
+@onready var tab_container: TabContainer = %TabContainer
 
 
 ## Maps each button to its BBCode tag name.
@@ -24,6 +29,10 @@ func _ready() -> void:
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
 	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
 	_register_tag_button(strikethrough_button, "s", KEY_S, "Strikethrough")
+	_register_tag_button(align_left_button, "left", KEY_L, "Align Left")
+	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
+	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
+	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
 
 
 func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:
@@ -45,6 +54,71 @@ func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tool
 		shortcut.events = [ctrl_event, meta_event]
 		button.shortcut = shortcut
 		button.shortcut_context = self
+
+
+# --- Position mapping between plain text and raw BBCode text ---
+
+
+## Builds a map where result[plain_index] = raw_index.
+## Plain text = text without BBCode tags. Raw text = text with BBCode tags.
+func _build_position_map(raw_text: String) -> PackedInt32Array:
+	var map: PackedInt32Array = []
+	var i := 0
+	while i < raw_text.length():
+		if raw_text[i] == "[":
+			var close := raw_text.find("]", i)
+			if close != -1:
+				i = close + 1
+				continue
+		map.append(i)
+		i += 1
+	# Append an extra entry for end-of-text positions.
+	map.append(i)
+	return map
+
+
+func _plain_to_raw(plain_index: int, position_map: PackedInt32Array) -> int:
+	if plain_index < 0:
+		return 0
+	if plain_index >= position_map.size():
+		return position_map[position_map.size() - 1]
+	return position_map[plain_index]
+
+
+## Syncs a RichTextLabel selection to the TextEdit by converting plain positions to raw positions.
+func _sync_preview_selection_to_text_edit() -> void:
+	var plain_from := preview_rich_text_label.get_selection_from()
+	var plain_to := preview_rich_text_label.get_selection_to()
+	if plain_from < 0 or plain_to < 0:
+		return
+
+	var raw_text := text_edit.text
+	var map := _build_position_map(raw_text)
+
+	var raw_from := _plain_to_raw(plain_from, map)
+	var raw_to := _plain_to_raw(plain_to + 1, map)
+
+	# Convert flat raw indices to line/column for TextEdit.
+	var from_pos := _flat_to_line_col(raw_text, raw_from)
+	var to_pos := _flat_to_line_col(raw_text, raw_to)
+
+	text_edit.select(from_pos.x, from_pos.y, to_pos.x, to_pos.y)
+
+
+## Converts a flat character index into a Vector2i(line, column).
+func _flat_to_line_col(text: String, index: int) -> Vector2i:
+	var line := 0
+	var col := 0
+	for i in mini(index, text.length()):
+		if text[i] == "\n":
+			line += 1
+			col = 0
+		else:
+			col += 1
+	return Vector2i(line, col)
+
+
+# --- Selection and tag operations ---
 
 
 ## Returns selection bounds as a dictionary.
@@ -130,15 +204,27 @@ func _on_tag_button_pressed(button: Button) -> void:
 	var tag: String = _tag_buttons[button]
 	var open_tag := "[%s]" % tag
 	var close_tag := "[/%s]" % tag
-
-	if _has_surrounding_tags(open_tag, close_tag):
-		_remove_tags(open_tag, close_tag)
-	else:
-		_insert_tags(open_tag, close_tag)
-
-	text_edit.grab_focus()
+	
+	match tab_container.current_tab:
+		Tabs.PREVIEW:
+			if preview_rich_text_label.get_selection_from() != -1:
+				_sync_preview_selection_to_text_edit()
+				if _has_surrounding_tags(open_tag, close_tag):
+					_remove_tags(open_tag, close_tag)
+				else:
+					_insert_tags(open_tag, close_tag)
+			preview_rich_text_label.text = text_edit.text
+		Tabs.EDIT:
+			if _has_surrounding_tags(open_tag, close_tag):
+				_remove_tags(open_tag, close_tag)
+			else:
+				_insert_tags(open_tag, close_tag)
+			text_edit.grab_focus()
 
 
 func _on_tab_container_tab_changed(tab: int) -> void:
-	if tab == Tabs.PREVIEW:
-		preview_rich_text_label.text = text_edit.text
+	match tab:
+		Tabs.PREVIEW:
+			preview_rich_text_label.text = text_edit.text
+		Tabs.EDIT:
+			_sync_preview_selection_to_text_edit()

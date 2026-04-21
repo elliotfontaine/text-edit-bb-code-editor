@@ -1,24 +1,24 @@
 [gd_scene format=3 uid="uid://bxny7udoainw2"]
 
-[ext_resource type="Script" uid="uid://fyndhttewipo" path="res://addons/bb_code_editor/rich_text_edit_inspector.gd" id="1_4qhnu"]
-[ext_resource type="Texture2D" uid="uid://dgtfdktp8socl" path="res://addons/bb_code_editor/assets/bold-solid-full.svg" id="2_octk4"]
-[ext_resource type="Texture2D" uid="uid://3figal6dtsj5" path="res://addons/bb_code_editor/assets/italic-solid-full.svg" id="3_4j8rx"]
-[ext_resource type="Texture2D" uid="uid://bkrywktvttj7f" path="res://addons/bb_code_editor/assets/underline-solid-full.svg" id="4_nsilh"]
-[ext_resource type="Texture2D" uid="uid://duojclf1opxv6" path="res://addons/bb_code_editor/assets/strikethrough-solid-full.svg" id="5_vapx6"]
-[ext_resource type="Texture2D" uid="uid://d1egsd2fescea" path="res://addons/bb_code_editor/assets/align-left-solid-full.svg" id="6_tbnlk"]
-[ext_resource type="Texture2D" uid="uid://bbyfi0vq1rth2" path="res://addons/bb_code_editor/assets/align-center-solid-full.svg" id="7_ivao4"]
-[ext_resource type="Texture2D" uid="uid://cf87dob26g2xf" path="res://addons/bb_code_editor/assets/align-right-solid-full.svg" id="8_6w3nc"]
-[ext_resource type="Texture2D" uid="uid://c0s3550umn35h" path="res://addons/bb_code_editor/assets/align-justify-solid-full.svg" id="9_nq0i3"]
-[ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://addons/bb_code_editor/assets/GuiTabMenuHl.svg" id="10_ehlut"]
-[ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="11_gw2le"]
+[ext_resource type="Script" uid="uid://fyndhttewipo" path="res://addons/bb_code_editor/rich_big_text_dialog.gd" id="1_xsyb3"]
+[ext_resource type="Texture2D" uid="uid://dgtfdktp8socl" path="res://addons/bb_code_editor/assets/bold-solid-full.svg" id="2_a3xjp"]
+[ext_resource type="Texture2D" uid="uid://3figal6dtsj5" path="res://addons/bb_code_editor/assets/italic-solid-full.svg" id="3_0kk42"]
+[ext_resource type="Texture2D" uid="uid://bkrywktvttj7f" path="res://addons/bb_code_editor/assets/underline-solid-full.svg" id="4_umedm"]
+[ext_resource type="Texture2D" uid="uid://duojclf1opxv6" path="res://addons/bb_code_editor/assets/strikethrough-solid-full.svg" id="5_h5xqv"]
+[ext_resource type="Texture2D" uid="uid://d1egsd2fescea" path="res://addons/bb_code_editor/assets/align-left-solid-full.svg" id="6_y57cr"]
+[ext_resource type="Texture2D" uid="uid://bbyfi0vq1rth2" path="res://addons/bb_code_editor/assets/align-center-solid-full.svg" id="7_8w1hb"]
+[ext_resource type="Texture2D" uid="uid://cf87dob26g2xf" path="res://addons/bb_code_editor/assets/align-right-solid-full.svg" id="8_8crs5"]
+[ext_resource type="Texture2D" uid="uid://c0s3550umn35h" path="res://addons/bb_code_editor/assets/align-justify-solid-full.svg" id="9_m3r5r"]
+[ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://addons/bb_code_editor/assets/GuiTabMenuHl.svg" id="10_72054"]
+[ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="11_g1heq"]
 
-[node name="RichTextEditInspector" type="AcceptDialog" unique_id=554079222]
+[node name="RichBigTextDialog" type="AcceptDialog" unique_id=554079222]
 oversampling_override = 1.0
 title = "Edit Text:"
 initial_position = 2
 size = Vector2i(618, 400)
 visible = true
-script = ExtResource("1_4qhnu")
+script = ExtResource("1_xsyb3")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=352529208]
 offset_left = 8.0
@@ -75,7 +75,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Bold"
-icon = ExtResource("2_octk4")
+icon = ExtResource("2_a3xjp")
 icon_alignment = 1
 
 [node name="ItalicsButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=213431312]
@@ -83,28 +83,28 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Italics"
-icon = ExtResource("3_4j8rx")
+icon = ExtResource("3_0kk42")
 
 [node name="UnderlinedButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=774214704]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Underlined"
-icon = ExtResource("4_nsilh")
+icon = ExtResource("4_umedm")
 
 [node name="StrikethroughButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=471002713]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Strikethrough"
-icon = ExtResource("5_vapx6")
+icon = ExtResource("5_h5xqv")
 
 [node name="AlignLeftButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=2051510259]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Align Left"
-icon = ExtResource("6_tbnlk")
+icon = ExtResource("6_y57cr")
 icon_alignment = 1
 
 [node name="AlignCenterButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=1564096349]
@@ -112,34 +112,34 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Center Text"
-icon = ExtResource("7_ivao4")
+icon = ExtResource("7_8w1hb")
 
 [node name="AlignRightButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=1843370128]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Align Right"
-icon = ExtResource("8_6w3nc")
+icon = ExtResource("8_8crs5")
 
 [node name="AlignJustifyButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=151037254]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Justify Text"
-icon = ExtResource("9_nq0i3")
+icon = ExtResource("9_m3r5r")
 
 [node name="MoreToolsButton" type="Button" parent="VBoxContainer/MarginContainer/Toolbar" unique_id=970514526]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
-icon = ExtResource("10_ehlut")
+icon = ExtResource("10_72054")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1935812973]
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="VBoxContainer/HBoxContainer" unique_id=1245776589]
 layout_mode = 2
-texture = ExtResource("11_gw2le")
+texture = ExtResource("11_g1heq")
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=147908336]

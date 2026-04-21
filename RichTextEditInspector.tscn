@@ -14,7 +14,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ad158"]
 content_margin_left = 4.0
-content_margin_top = 4.0
+content_margin_top = 8.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 
@@ -60,35 +60,12 @@ visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="DisabledToolbar" type="HBoxContainer" parent="VBoxContainer/MarginContainer/TabContainer/Preview" unique_id=1151553126]
-visible = false
-layout_mode = 2
-
-[node name="BoldButton" type="Button" parent="VBoxContainer/MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=719603364]
-layout_mode = 2
-disabled = true
-icon = ExtResource("2_ad158")
-
-[node name="ItalicsButton" type="Button" parent="VBoxContainer/MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1198309261]
-layout_mode = 2
-disabled = true
-icon = ExtResource("3_7ccf0")
-
-[node name="UnderlinedButton" type="Button" parent="VBoxContainer/MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1873978714]
-layout_mode = 2
-disabled = true
-icon = ExtResource("4_gdr8u")
-
-[node name="StrikethroughButton" type="Button" parent="VBoxContainer/MarginContainer/TabContainer/Preview/DisabledToolbar" unique_id=1978014689]
-layout_mode = 2
-disabled = true
-icon = ExtResource("5_w7np3")
-
 [node name="PreviewRichTextLabel" type="RichTextLabel" parent="VBoxContainer/MarginContainer/TabContainer/Preview" unique_id=759038331]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2
+theme_override_constants/line_separation = 4
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ad158")
 bbcode_enabled = true
 selection_enabled = true

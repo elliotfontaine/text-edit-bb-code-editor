@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://clvp40wqiptbu"
-path="res://.godot/imported/GuiTabMenuHl.svg-e02ef3035ab629f324623391fa36a480.ctex"
+uid="uid://duojclf1opxv6"
+path="res://.godot/imported/strikethrough-solid-full.svg-fe73360c000f947e3add33322c58a55c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/GuiTabMenuHl.svg"
-dest_files=["res://.godot/imported/GuiTabMenuHl.svg-e02ef3035ab629f324623391fa36a480.ctex"]
+source_file="res://addons/bb_code_editor/assets/strikethrough-solid-full.svg"
+dest_files=["res://.godot/imported/strikethrough-solid-full.svg-fe73360c000f947e3add33322c58a55c.ctex"]
 
 [params]
 
@@ -36,8 +36,8 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=24
 detect_3d/compress_to=1
-svg/scale=1.0
+svg/scale=0.05
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false

@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/bb_code_editor/plugin.cfg", "res://addons/editor_theme_explorer/plugin.cfg", "res://addons/kenyoni/plugin_reloader/plugin.cfg", "res://addons/zylann.editor_debugger/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

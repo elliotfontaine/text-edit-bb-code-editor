@@ -1,3 +1,4 @@
+@tool
 extends AcceptDialog
 
 enum Tabs { EDIT, PREVIEW }
@@ -25,6 +26,9 @@ var _tag_buttons: Dictionary = {}
 
 
 func _ready() -> void:
+	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
+		return
+
 	_register_tag_button(bold_button, "b", KEY_B, "Bold")
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
 	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
@@ -33,6 +37,12 @@ func _ready() -> void:
 	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
+	
+	var editor_textedit_normal_stylebox := get_theme_stylebox("normal", "TextEdit")
+	preview_rich_text_label.add_theme_stylebox_override("normal", editor_textedit_normal_stylebox)
+
+	preview_rich_text_label.add_theme_constant_override("line_separation", 13)
+	text_edit.add_theme_constant_override("wrap_offset", 0)
 
 
 func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:
@@ -54,9 +64,6 @@ func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tool
 		shortcut.events = [ctrl_event, meta_event]
 		button.shortcut = shortcut
 		button.shortcut_context = self
-
-
-# --- Position mapping between plain text and raw BBCode text ---
 
 
 ## Builds a map where result[plain_index] = raw_index.
@@ -98,7 +105,6 @@ func _sync_preview_selection_to_text_edit() -> void:
 	var raw_from := _plain_to_raw(plain_from, map)
 	var raw_to := _plain_to_raw(plain_to + 1, map)
 
-	# Convert flat raw indices to line/column for TextEdit.
 	var from_pos := _flat_to_line_col(raw_text, raw_from)
 	var to_pos := _flat_to_line_col(raw_text, raw_to)
 
@@ -116,9 +122,6 @@ func _flat_to_line_col(text: String, index: int) -> Vector2i:
 		else:
 			col += 1
 	return Vector2i(line, col)
-
-
-# --- Selection and tag operations ---
 
 
 ## Returns selection bounds as a dictionary.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0s3550umn35h"
-path="res://.godot/imported/align-justify-solid-full.svg-6cd747f43a29f2538182095e879af4c6.ctex"
+uid="uid://dgtfdktp8socl"
+path="res://.godot/imported/bold-solid-full.svg-3f022ccb67ad6c4040a4df5d49697dfa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/align-justify-solid-full.svg"
-dest_files=["res://.godot/imported/align-justify-solid-full.svg-6cd747f43a29f2538182095e879af4c6.ctex"]
+source_file="res://addons/bb_code_editor/assets/bold-solid-full.svg"
+dest_files=["res://.godot/imported/bold-solid-full.svg-3f022ccb67ad6c4040a4df5d49697dfa.ctex"]
 
 [params]
 
@@ -36,8 +36,8 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=16
+process/size_limit=24
 detect_3d/compress_to=1
-svg/scale=0.03
+svg/scale=0.05
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false

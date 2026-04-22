@@ -1,13 +1,40 @@
 @tool
 extends VBoxContainer
 
+signal text_changed
+
 enum Tabs { EDIT, PREVIEW }
 enum TagMenuItems {
 	CODE,
 	URL,
+	DROPCAP,
 }
 
-signal text_changed
+const TAG_OPTIONS: Dictionary = {
+	TagMenuItems.URL: {
+		&"tag": "url",
+		&"options": ["href", "underline", "tooltip"],
+		&"placeholders": { "href": "https://example.com", "underline": "always (default), never, hover" },
+		&"tooltips": {
+			"href": "URL target address.",
+			"underline": "URL underlining mode.",
+			"tooltip": "URL tooltip.",
+		},
+	},
+	TagMenuItems.DROPCAP: {
+		&"tag": "dropcap",
+		&"options": ["font", "font_size", "color", "outline_size", "outline_color", "margins"],
+		&"placeholders": { "margins": "left,top,right,bottom" },
+		&"tooltips": {
+			"font": "Font resource path",
+			"font_size": "Font size in pixels",
+			"color": "Text color, e.g. #ff0000",
+			"outline_size": "Outline thickness in pixels",
+			"outline_color": "Outline color, e.g. #000000",
+			"margins": "Space around the drop cap (left,top,right,bottom)",
+		},
+	},
+}
 
 var expression: bool = false
 var monospaced: bool = false
@@ -30,7 +57,6 @@ var wrap_lines: bool = true
 @onready var align_justify_button: Button = %AlignJustifyButton
 @onready var more_tools_button: MenuButton = %MoreToolsButton
 
-
 ## Maps each button to its BBCode tag name.
 var _tag_buttons: Dictionary = { }
 
@@ -51,9 +77,10 @@ func _ready() -> void:
 	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
-	
-	_register_tag_menu_item("code", TagMenuItems.CODE, KEY_NONE, "[code] Format as code")
-	_register_tag_menu_item("url", TagMenuItems.URL, KEY_NONE, "[url] Format as hyperlink")
+
+	_register_tag_menu_item([&"_apply_tag", "code"], TagMenuItems.CODE, KEY_NONE, "[code] Format as code")
+	_register_tag_menu_item([&"_open_complex_tag_dialog", TagMenuItems.URL], TagMenuItems.URL, KEY_NONE, "[url] Format as hyperlink")
+	_register_tag_menu_item([&"_open_complex_tag_dialog", TagMenuItems.DROPCAP], TagMenuItems.DROPCAP, KEY_NONE, "[dropcap] Drop cap letter")
 
 	update_theme()
 
@@ -79,7 +106,7 @@ func update_theme() -> void:
 	else:
 		font = get_theme_font(&"font", &"TextEdit")
 		font_size = get_theme_font_size(&"font_size", &"TextEdit")
-	
+
 	text_edit.add_theme_font_override(&"font", font)
 	text_edit.add_theme_constant_override(&"font_size", font_size)
 	text_edit.wrap_mode = (
@@ -87,16 +114,16 @@ func update_theme() -> void:
 		if wrap_lines
 		else TextEdit.LINE_WRAPPING_NONE
 	)
-	
+
 	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
 	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
-	
+
 	var tabs_total_width: float
 	var tab_bar := tab_container.get_tab_bar()
 	for tab_idx in tab_bar.tab_count:
 		tabs_total_width += tab_bar.get_tab_rect(tab_idx).size.x
 	toolbar_spacer.custom_minimum_size.x = tabs_total_width
-	
+
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
 	text_edit.add_theme_constant_override(&"wrap_offset", 0)
@@ -123,11 +150,13 @@ func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tool
 		button.shortcut_context = self
 
 
-func _register_tag_menu_item(tag: String, item_id: TagMenuItems, key: Key = KEY_NONE, label: String = "") -> void:
+## [param callback_data] must be a array with 2 elements: [ callback (StringName), parameters(Array) ]
+## See [method _on_more_tools_index_pressed]
+func _register_tag_menu_item(callback_data: Array, item_id: TagMenuItems, key: Key = KEY_NONE, label: String = "") -> void:
 	var popup := more_tools_button.get_popup()
 	var item_idx := popup.item_count
 	popup.add_item(label, item_id, key)
-	popup.set_item_metadata(item_idx, tag)
+	popup.set_item_metadata(item_idx, callback_data)
 
 
 ## Builds a map where result[plain_index] = raw_index.
@@ -304,14 +333,62 @@ func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag:
 	return before == open_tag and after == close_tag
 
 
+func _open_complex_tag_dialog(item_id: int) -> void:
+	var config: Dictionary = TAG_OPTIONS[item_id]
+	var tag: String = config[&"tag"]
+	var options: Array = config[&"options"]
+	var placeholders: Dictionary = config.get(&"placeholders", { })
+	var tooltips: Dictionary = config.get(&"tooltips", { })
+
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Insert [%s] tag" % tag
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	dialog.add_child(grid)
+
+	var line_edits: Dictionary = { }
+	for option in options:
+		var label := Label.new()
+		label.text = option
+		label.custom_minimum_size.x = 120
+		label.tooltip_text = tooltips.get(option, "")
+		var line_edit := LineEdit.new()
+		line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line_edit.placeholder_text = placeholders.get(option, "")
+		grid.add_child(label)
+		grid.add_child(line_edit)
+		line_edits[option] = line_edit
+
+	add_child(dialog)
+	dialog.confirmed.connect(
+		func() -> void:
+			_apply_complex_tag(tag, options, line_edits)
+			dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func _apply_complex_tag(tag: String, options: Array, line_edits: Dictionary) -> void:
+	var attrs := ""
+	for option in options:
+		var value: String = line_edits[option].text.strip_edges()
+		if not value.is_empty():
+			attrs += " %s=%s" % [option, value]
+	var open_tag := "[%s%s]" % [tag, attrs]
+	var close_tag := "[/%s]" % tag
+	_insert_tags(open_tag, close_tag)
+
+
 func _on_tag_button_pressed(button: Button) -> void:
 	var tag: String = _tag_buttons[button]
 	_apply_tag(tag)
 
 
 func _on_more_tools_index_pressed(index: int) -> void:
-	var tag: String = more_tools_button.get_popup().get_item_metadata(index)
-	_apply_tag(tag)
+	var callback_data: Array = more_tools_button.get_popup().get_item_metadata(index)
+	call(callback_data[0], callback_data[1])
 
 
 func _on_tab_container_tab_changed(tab: int) -> void:

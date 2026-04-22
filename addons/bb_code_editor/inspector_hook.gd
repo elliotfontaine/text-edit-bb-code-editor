@@ -1,7 +1,3 @@
-# Edited from Godot-Debloat-Array
-# MIT License
-# Copyright (c) 2025 Hamidreza Zamanian (zmn-hamid)
-# https://github.com/zmn-hamid/Godot-Debloat-Array
 extends EditorInspectorPlugin
 
 const BIG_TEXT_DIALOG_CONTENT := preload("uid://u6c54xy5q6xr")
@@ -17,6 +13,9 @@ func _can_handle(object: Object) -> bool:
 	return true
 
 
+# Edited from Godot-Debloat-Array
+# MIT License - Copyright (c) 2025 Hamidreza Zamanian (zmn-hamid)
+# https://github.com/zmn-hamid/Godot-Debloat-Array
 static func _get_trimmed_node_name(node_instance_name: StringName) -> String:
 	var name_str: String = str(node_instance_name)
 
@@ -41,6 +40,9 @@ static func _get_trimmed_node_name(node_instance_name: StringName) -> String:
 	return name_str
 
 
+# Edited from Godot-Debloat-Array
+# MIT License - Copyright (c) 2025 Hamidreza Zamanian (zmn-hamid)
+# https://github.com/zmn-hamid/Godot-Debloat-Array
 static func _node_matches_pattern_recursive(node: Node, pattern_item: Dictionary) -> bool:
 	if not is_instance_valid(node):
 		return false
@@ -83,6 +85,9 @@ static func _node_matches_pattern_recursive(node: Node, pattern_item: Dictionary
 	return true
 
 
+# Edited from Godot-Debloat-Array
+# MIT License - Copyright (c) 2025 Hamidreza Zamanian (zmn-hamid)
+# https://github.com/zmn-hamid/Godot-Debloat-Array
 static func find_node_by_pattern(start_node: Node, root_pattern: Dictionary, search_recursively: bool = true) -> Node:
 	if not is_instance_valid(start_node) or not root_pattern is Dictionary or root_pattern.is_empty():
 		printerr("Invalid arguments for find_node_by_pattern.")

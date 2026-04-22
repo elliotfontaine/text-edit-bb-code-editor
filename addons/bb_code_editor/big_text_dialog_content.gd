@@ -5,7 +5,11 @@ enum Tabs { EDIT, PREVIEW }
 
 signal text_changed
 
-@onready var preview: VBoxContainer = %Preview
+var expression: bool = false
+var monospaced: bool = false
+var wrap_lines: bool = true
+
+@onready var tab_container: TabContainer = %TabContainer
 @onready var text_edit: TextEdit = %TextEdit
 @onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
 
@@ -20,8 +24,6 @@ signal text_changed
 @onready var align_right_button: Button = %AlignRightButton
 @onready var align_justify_button: Button = %AlignJustifyButton
 
-@onready var tab_container: TabContainer = %TabContainer
-
 ## Maps each button to its BBCode tag name.
 var _tag_buttons: Dictionary = { }
 
@@ -29,10 +31,10 @@ var _tag_buttons: Dictionary = { }
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
-	
+
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(text_changed.emit)
-	
+
 	_register_tag_button(bold_button, "b", KEY_B, "Bold")
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
 	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
@@ -42,11 +44,7 @@ func _ready() -> void:
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
 
-	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
-	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
-
-	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
-	text_edit.add_theme_constant_override(&"wrap_offset", 0)
+	update_theme()
 
 
 func get_text() -> String:
@@ -55,6 +53,35 @@ func get_text() -> String:
 
 func set_text(text: String) -> void:
 	text_edit.text = text
+
+
+func update_theme() -> void:
+	var font: Font
+	var font_size: int
+	if expression:
+		font = get_theme_font(&"expression", &"EditorFonts")
+		font_size = get_theme_font_size(&"expression_size", &"EditorFonts")
+		text_edit.syntax_highlighter = GDScriptSyntaxHighlighter.new()
+	elif monospaced:
+		font = get_theme_font(&"source", &"EditorFonts")
+		font_size = get_theme_font_size(&"source_size", &"EditorFonts")
+	else:
+		font = get_theme_font(&"font", &"TextEdit")
+		font_size = get_theme_font_size(&"font_size", &"TextEdit")
+	
+	text_edit.add_theme_font_override(&"font", font)
+	text_edit.add_theme_constant_override(&"font_size", font_size)
+	text_edit.wrap_mode = (
+		TextEdit.LINE_WRAPPING_BOUNDARY
+		if wrap_lines
+		else TextEdit.LINE_WRAPPING_NONE
+	)
+	
+	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
+	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
+	# HARDCODED: find a way to build from editor state
+	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
+	text_edit.add_theme_constant_override(&"wrap_offset", 0)
 
 
 func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:

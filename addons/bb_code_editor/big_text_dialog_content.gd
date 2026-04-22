@@ -1,7 +1,9 @@
 @tool
-extends AcceptDialog
+extends VBoxContainer
 
 enum Tabs { EDIT, PREVIEW }
+
+signal text_changed
 
 @onready var preview: VBoxContainer = %Preview
 @onready var text_edit: TextEdit = %TextEdit
@@ -20,15 +22,17 @@ enum Tabs { EDIT, PREVIEW }
 
 @onready var tab_container: TabContainer = %TabContainer
 
-
 ## Maps each button to its BBCode tag name.
-var _tag_buttons: Dictionary = {}
+var _tag_buttons: Dictionary = { }
 
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
-
+	
+	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
+	text_edit.text_changed.connect(text_changed.emit)
+	
 	_register_tag_button(bold_button, "b", KEY_B, "Bold")
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
 	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
@@ -37,12 +41,20 @@ func _ready() -> void:
 	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
-	
+
 	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
 	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
 
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
 	text_edit.add_theme_constant_override(&"wrap_offset", 0)
+
+
+func get_text() -> String:
+	return text_edit.text
+
+
+func set_text(text: String) -> void:
+	text_edit.text = text
 
 
 func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:
@@ -148,8 +160,10 @@ func _insert_tags(open_tag: String, close_tag: String) -> void:
 		var sel := _get_selection()
 		_replace_selection(open_tag + sel.text + close_tag)
 		text_edit.select(
-			sel.from_line, sel.from_col + open_tag.length(),
-			sel.to_line, sel.to_col + open_tag.length()
+			sel.from_line,
+			sel.from_col + open_tag.length(),
+			sel.to_line,
+			sel.to_col + open_tag.length(),
 		)
 	else:
 		var caret_line := text_edit.get_caret_line()
@@ -165,20 +179,34 @@ func _remove_tags(open_tag: String, close_tag: String) -> void:
 
 	# If selection includes the tags, strip them from the content.
 	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
-		var inner := selected.substr(open_tag.length(),
-				selected.length() - open_tag.length() - close_tag.length())
+		var inner := selected.substr(
+			open_tag.length(),
+			selected.length() - open_tag.length() - close_tag.length(),
+		)
 		_replace_selection(inner)
-		text_edit.select(sel.from_line, sel.from_col,
-				sel.from_line, sel.from_col + inner.length())
+		text_edit.select(
+			sel.from_line,
+			sel.from_col,
+			sel.from_line,
+			sel.from_col + inner.length(),
+		)
 		return
 
 	# Tags are outside the selection: expand, delete, reinsert inner text.
 	var expanded_from_col: int = sel.from_col - open_tag.length()
-	text_edit.select(sel.from_line, expanded_from_col,
-			sel.to_line, sel.to_col + close_tag.length())
+	text_edit.select(
+		sel.from_line,
+		expanded_from_col,
+		sel.to_line,
+		sel.to_col + close_tag.length(),
+	)
 	_replace_selection(selected)
-	text_edit.select(sel.from_line, expanded_from_col,
-			sel.to_line, expanded_from_col + selected.length())
+	text_edit.select(
+		sel.from_line,
+		expanded_from_col,
+		sel.to_line,
+		expanded_from_col + selected.length(),
+	)
 
 
 func _has_surrounding_tags(open_tag: String, close_tag: String) -> bool:
@@ -207,7 +235,7 @@ func _on_tag_button_pressed(button: Button) -> void:
 	var tag: String = _tag_buttons[button]
 	var open_tag := "[%s]" % tag
 	var close_tag := "[/%s]" % tag
-	
+
 	match tab_container.current_tab:
 		Tabs.PREVIEW:
 			if preview_rich_text_label.get_selection_from() != -1:

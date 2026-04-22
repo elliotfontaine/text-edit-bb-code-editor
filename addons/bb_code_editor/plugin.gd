@@ -1,18 +1,17 @@
 @tool
 extends EditorPlugin
 
-const RICH_TEXT_EDITOR_SCENE := preload("uid://bxny7udoainw2")
+const INSPECTOR_HOOK := preload("uid://pg0icftmn1a4")
 
-var _dialog: AcceptDialog
+var _inspector_plugin: EditorInspectorPlugin
+
 
 func _enter_tree() -> void:
-	RICH_TEXT_EDITOR_SCENE
-	_dialog = RICH_TEXT_EDITOR_SCENE.instantiate() as AcceptDialog
-	add_child(_dialog)
-	_dialog.popup_centered_ratio(0.5)
-	_dialog.popup_centered_clamped(Vector2(1500.0, 1400.0),0.8)
+	_inspector_plugin = INSPECTOR_HOOK.new()
+	add_inspector_plugin(_inspector_plugin)
+
 
 func _exit_tree() -> void:
-	if _dialog:
-		_dialog.queue_free()
-		_dialog = null
+	if _inspector_plugin:
+		remove_inspector_plugin(_inspector_plugin)
+		_inspector_plugin = null

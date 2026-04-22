@@ -15,6 +15,7 @@ var wrap_lines: bool = true
 
 # Toolbar and buttons
 @onready var toolbar: HBoxContainer = %Toolbar
+@onready var toolbar_spacer: Control = %ToolbarSpacer
 @onready var bold_button: Button = %BoldButton
 @onready var italics_button: Button = %ItalicsButton
 @onready var underlined_button: Button = %UnderlinedButton
@@ -79,6 +80,13 @@ func update_theme() -> void:
 	
 	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
 	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
+	
+	var tabs_total_width: float
+	var tab_bar := tab_container.get_tab_bar()
+	for tab_idx in tab_bar.tab_count:
+		tabs_total_width += tab_bar.get_tab_rect(tab_idx).size.x
+	toolbar_spacer.custom_minimum_size.x = tabs_total_width
+	
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
 	text_edit.add_theme_constant_override(&"wrap_offset", 0)

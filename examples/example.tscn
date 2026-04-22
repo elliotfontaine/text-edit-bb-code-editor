@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://udatsvyqpqfn"]
 
-[ext_resource type="Script" uid="uid://cebb4n8rxke2l" path="res://example.gd" id="1_2jas5"]
+[ext_resource type="Script" uid="uid://cebb4n8rxke2l" path="res://examples/example.gd" id="1_2jas5"]
 
 [node name="Example" type="TextEdit" unique_id=404973300]
 text = "[b]This[/b] is [b]so[/b] great !"

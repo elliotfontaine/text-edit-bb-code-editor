@@ -4,6 +4,7 @@ extends VBoxContainer
 signal text_changed
 
 enum Tabs { EDIT, PREVIEW }
+enum ViewMode { TABS, SPLIT_H, SPLIT_V }
 enum TagMenuItems {
 	CODE,
 	URL,
@@ -40,7 +41,15 @@ var expression: bool = false
 var monospaced: bool = false
 var wrap_lines: bool = true
 
+var _view_mode: ViewMode = ViewMode.TABS
+var _active_split_container: SplitContainer = null
+
+#@onready var tabs_area: MarginContainer = %MarginContainer
+#@onready var split_area: VBoxContainer = %SplitArea
 @onready var tab_container: TabContainer = %TabContainer
+@onready var v_split_container: VSplitContainer = %VSplitContainer
+@onready var h_split_container: HSplitContainer = %HSplitContainer
+
 @onready var text_edit: TextEdit = %TextEdit
 @onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
 
@@ -56,6 +65,7 @@ var wrap_lines: bool = true
 @onready var align_right_button: Button = %AlignRightButton
 @onready var align_justify_button: Button = %AlignJustifyButton
 @onready var more_tools_button: MenuButton = %MoreToolsButton
+@onready var view_mode_button: Button = %ViewModeButton
 
 ## Maps each button to its BBCode tag name.
 var _tag_buttons: Dictionary = { }
@@ -66,8 +76,10 @@ func _ready() -> void:
 		return
 
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
-	text_edit.text_changed.connect(text_changed.emit)
+	text_edit.text_changed.connect(_on_text_edit_changed)
 	more_tools_button.get_popup().index_pressed.connect(_on_more_tools_index_pressed)
+	view_mode_button.pressed.connect(_on_view_mode_button_pressed)
+	_update_view_mode_button()
 
 	_register_tag_button(bold_button, "b", KEY_B, "Bold")
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
@@ -106,9 +118,9 @@ func update_theme() -> void:
 	else:
 		font = get_theme_font(&"font", &"TextEdit")
 		font_size = get_theme_font_size(&"font_size", &"TextEdit")
-
 	text_edit.add_theme_font_override(&"font", font)
 	text_edit.add_theme_constant_override(&"font_size", font_size)
+
 	text_edit.wrap_mode = (
 		TextEdit.LINE_WRAPPING_BOUNDARY
 		if wrap_lines
@@ -118,11 +130,14 @@ func update_theme() -> void:
 	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
 	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
 
-	var tabs_total_width: float
-	var tab_bar := tab_container.get_tab_bar()
-	for tab_idx in tab_bar.tab_count:
-		tabs_total_width += tab_bar.get_tab_rect(tab_idx).size.x
-	toolbar_spacer.custom_minimum_size.x = tabs_total_width
+	if _view_mode == ViewMode.TABS:
+		var tabs_total_width: float
+		var tab_bar := tab_container.get_tab_bar()
+		for tab_idx in tab_bar.tab_count:
+			tabs_total_width += tab_bar.get_tab_rect(tab_idx).size.x
+		toolbar_spacer.custom_minimum_size.x = tabs_total_width
+	else:
+		toolbar_spacer.custom_minimum_size.x = 0
 
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
@@ -240,21 +255,20 @@ func _apply_tag(tag: String) -> void:
 	var open_tag := "[%s]" % tag
 	var close_tag := "[/%s]" % tag
 
-	match tab_container.current_tab:
-		Tabs.PREVIEW:
-			if preview_rich_text_label.get_selection_from() != -1:
-				_sync_preview_selection_to_text_edit()
-				if _has_surrounding_tags(open_tag, close_tag):
-					_remove_tags(open_tag, close_tag)
-				else:
-					_insert_tags(open_tag, close_tag)
-			preview_rich_text_label.text = text_edit.text
-		Tabs.EDIT:
+	if _view_mode != ViewMode.TABS or tab_container.current_tab == Tabs.EDIT:
+		if _has_surrounding_tags(open_tag, close_tag):
+			_remove_tags(open_tag, close_tag)
+		else:
+			_insert_tags(open_tag, close_tag)
+		text_edit.grab_focus()
+	else:
+		if preview_rich_text_label.get_selection_from() != -1:
+			_sync_preview_selection_to_text_edit()
 			if _has_surrounding_tags(open_tag, close_tag):
 				_remove_tags(open_tag, close_tag)
 			else:
 				_insert_tags(open_tag, close_tag)
-			text_edit.grab_focus()
+		preview_rich_text_label.text = text_edit.text
 
 
 func _insert_tags(open_tag: String, close_tag: String) -> void:
@@ -341,7 +355,7 @@ func _open_complex_tag_dialog(item_id: int) -> void:
 	var tooltips: Dictionary = config.get(&"tooltips", { })
 
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Insert [%s] tag" % tag
+	dialog.title = "Insert [%s] Tag" % tag
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -351,11 +365,11 @@ func _open_complex_tag_dialog(item_id: int) -> void:
 	for option in options:
 		var label := Label.new()
 		label.text = option
-		label.custom_minimum_size.x = 120
 		label.tooltip_text = tooltips.get(option, "")
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var line_edit := LineEdit.new()
-		line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line_edit.placeholder_text = placeholders.get(option, "")
+		line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(label)
 		grid.add_child(line_edit)
 		line_edits[option] = line_edit
@@ -381,6 +395,70 @@ func _apply_complex_tag(tag: String, options: Array, line_edits: Dictionary) -> 
 	_insert_tags(open_tag, close_tag)
 
 
+func _set_view_mode(mode: ViewMode) -> void:
+	if _view_mode == mode:
+		return
+
+	_view_mode = mode
+
+	if mode == ViewMode.TABS:
+		text_edit.reparent(tab_container, false)
+		preview_rich_text_label.reparent(tab_container, false)
+		tab_container.set_tab_title(0, "Write")
+		tab_container.set_tab_title(1, "Preview")
+		_active_split_container = null
+		tab_container.current_tab = Tabs.EDIT
+		v_split_container.hide()
+		h_split_container.hide()
+		tab_container.show()
+	else:
+		_active_split_container = (
+			v_split_container if mode == ViewMode.SPLIT_V else h_split_container
+		)
+
+		for text_view in [text_edit, preview_rich_text_label]:
+			text_view.reparent(_active_split_container, false)
+			text_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			text_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			text_view.show()
+		preview_rich_text_label.text = text_edit.text
+
+		for container in [v_split_container, h_split_container, tab_container]:
+			container.hide()
+		_active_split_container.show()
+
+	_update_view_mode_button()
+	update_theme()
+
+
+func _update_view_mode_button() -> void:
+	var icon_name: StringName
+	match _view_mode:
+		ViewMode.TABS:
+			icon_name = &"Panels1"
+		ViewMode.SPLIT_H:
+			icon_name = &"Panels2Alt"
+		ViewMode.SPLIT_V:
+			icon_name = &"Panels2"
+	view_mode_button.icon = get_theme_icon(icon_name, &"EditorIcons")
+
+
+func _on_text_edit_changed() -> void:
+	text_changed.emit()
+	if _view_mode != ViewMode.TABS:
+		preview_rich_text_label.text = text_edit.text
+
+
+func _on_view_mode_button_pressed() -> void:
+	match _view_mode:
+		ViewMode.TABS:
+			_set_view_mode(ViewMode.SPLIT_H)
+		ViewMode.SPLIT_H:
+			_set_view_mode(ViewMode.SPLIT_V)
+		ViewMode.SPLIT_V:
+			_set_view_mode(ViewMode.TABS)
+
+
 func _on_tag_button_pressed(button: Button) -> void:
 	var tag: String = _tag_buttons[button]
 	_apply_tag(tag)
@@ -392,6 +470,8 @@ func _on_more_tools_index_pressed(index: int) -> void:
 
 
 func _on_tab_container_tab_changed(tab: int) -> void:
+	if _view_mode != ViewMode.TABS:
+		return
 	match tab:
 		Tabs.PREVIEW:
 			preview_rich_text_label.text = text_edit.text

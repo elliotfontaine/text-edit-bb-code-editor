@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://addons/bb_code_editor/assets/GuiTabMenuHl.svg" id="9_n0c4p"]
 [ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="10_72ejs"]
 
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_ccl51"]
+size = Vector2(16, 16)
+
 [node name="VBoxContainer" type="VBoxContainer" unique_id=368885645]
 offset_left = 8.0
 offset_top = 8.0
@@ -20,6 +23,7 @@ offset_bottom = 351.0
 script = ExtResource("1_ccl51")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=809937630]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -28,35 +32,36 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
+tab_0/title = "Write"
+tab_1/title = "Preview"
 
-[node name="Write" type="VBoxContainer" parent="MarginContainer/TabContainer" unique_id=2103565701]
-unique_name_in_owner = true
-layout_mode = 2
-metadata/_tab_index = 0
-
-[node name="TextEdit" type="TextEdit" parent="MarginContainer/TabContainer/Write" unique_id=596215691]
+[node name="TextEdit" type="TextEdit" parent="MarginContainer/TabContainer" unique_id=596215691]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 deselect_on_focus_loss_enabled = false
 wrap_mode = 1
+metadata/_tab_index = 0
+metadata/_tab_name = "Write"
 
-[node name="Preview" type="VBoxContainer" parent="MarginContainer/TabContainer" unique_id=945029314]
+[node name="PreviewRichTextLabel" type="RichTextLabel" parent="MarginContainer/TabContainer" unique_id=1765603693]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-metadata/_tab_index = 1
-
-[node name="PreviewRichTextLabel" type="RichTextLabel" parent="MarginContainer/TabContainer/Preview" unique_id=1765603693]
-unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2
 bbcode_enabled = true
 selection_enabled = true
 deselect_on_focus_loss_enabled = false
+metadata/_tab_index = 1
+metadata/_tab_name = "Preview"
 
-[node name="Toolbar" type="HBoxContainer" parent="MarginContainer" unique_id=1411930492]
+[node name="SplitArea" type="VBoxContainer" parent="MarginContainer" unique_id=200000001]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Toolbar" type="HBoxContainer" parent="MarginContainer/SplitArea" unique_id=1411930492]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
@@ -64,12 +69,12 @@ size_flags_vertical = 0
 mouse_filter = 2
 alignment = 2
 
-[node name="ToolbarSpacer" type="Control" parent="MarginContainer/Toolbar" unique_id=40305721]
+[node name="ToolbarSpacer" type="Control" parent="MarginContainer/SplitArea/Toolbar" unique_id=40305721]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BoldButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1394480596]
+[node name="BoldButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=1394480596]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
@@ -77,28 +82,28 @@ tooltip_text = "Bold"
 icon = ExtResource("1_32h7m")
 icon_alignment = 1
 
-[node name="ItalicsButton" type="Button" parent="MarginContainer/Toolbar" unique_id=2055669355]
+[node name="ItalicsButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=2055669355]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Italics"
 icon = ExtResource("2_ccl51")
 
-[node name="UnderlinedButton" type="Button" parent="MarginContainer/Toolbar" unique_id=622684865]
+[node name="UnderlinedButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=622684865]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Underlined"
 icon = ExtResource("3_1lwgy")
 
-[node name="StrikethroughButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1833491479]
+[node name="StrikethroughButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=1833491479]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Strikethrough"
 icon = ExtResource("4_ubdya")
 
-[node name="AlignLeftButton" type="Button" parent="MarginContainer/Toolbar" unique_id=392091661]
+[node name="AlignLeftButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=392091661]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
@@ -106,33 +111,45 @@ tooltip_text = "Align Left"
 icon = ExtResource("5_on5eh")
 icon_alignment = 1
 
-[node name="AlignCenterButton" type="Button" parent="MarginContainer/Toolbar" unique_id=839204273]
+[node name="AlignCenterButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=839204273]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Center Text"
 icon = ExtResource("6_yx5kd")
 
-[node name="AlignRightButton" type="Button" parent="MarginContainer/Toolbar" unique_id=2130500527]
+[node name="AlignRightButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=2130500527]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Align Right"
 icon = ExtResource("7_tii6e")
 
-[node name="AlignJustifyButton" type="Button" parent="MarginContainer/Toolbar" unique_id=1634536464]
+[node name="AlignJustifyButton" type="Button" parent="MarginContainer/SplitArea/Toolbar" unique_id=1634536464]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Justify Text"
 icon = ExtResource("8_gc26g")
 
-[node name="MoreToolsButton" type="MenuButton" parent="MarginContainer/Toolbar" unique_id=1384072647]
+[node name="MoreToolsButton" type="MenuButton" parent="MarginContainer/SplitArea/Toolbar" unique_id=1384072647]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 icon = ExtResource("9_n0c4p")
 flat = false
+
+[node name="VSplitContainer" type="VSplitContainer" parent="MarginContainer/SplitArea" unique_id=255859246]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HSplitContainer" type="HSplitContainer" parent="MarginContainer/SplitArea" unique_id=843117508]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1536560014]
 layout_mode = 2
@@ -147,3 +164,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "BBCode is only supported in RichTextLabel, print_rich(), and doc comments."
 text_overrun_behavior = 5
+
+[node name="ViewModeButton" type="Button" parent="HBoxContainer" unique_id=200000002]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+tooltip_text = "Change Split Mode"
+icon = SubResource("PlaceholderTexture2D_ccl51")
+flat = true

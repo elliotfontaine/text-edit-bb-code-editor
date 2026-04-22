@@ -2,6 +2,10 @@
 extends VBoxContainer
 
 enum Tabs { EDIT, PREVIEW }
+enum TagMenuItems {
+	CODE,
+	URL,
+}
 
 signal text_changed
 
@@ -24,6 +28,8 @@ var wrap_lines: bool = true
 @onready var align_center_button: Button = %AlignCenterButton
 @onready var align_right_button: Button = %AlignRightButton
 @onready var align_justify_button: Button = %AlignJustifyButton
+@onready var more_tools_button: MenuButton = %MoreToolsButton
+
 
 ## Maps each button to its BBCode tag name.
 var _tag_buttons: Dictionary = { }
@@ -35,6 +41,7 @@ func _ready() -> void:
 
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(text_changed.emit)
+	more_tools_button.get_popup().index_pressed.connect(_on_more_tools_index_pressed)
 
 	_register_tag_button(bold_button, "b", KEY_B, "Bold")
 	_register_tag_button(italics_button, "i", KEY_I, "Italics")
@@ -44,6 +51,9 @@ func _ready() -> void:
 	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
 	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
 	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
+	
+	_register_tag_menu_item("code", TagMenuItems.CODE, KEY_NONE, "[code] Format as code")
+	_register_tag_menu_item("url", TagMenuItems.URL, KEY_NONE, "[url] Format as hyperlink")
 
 	update_theme()
 
@@ -111,6 +121,13 @@ func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tool
 		shortcut.events = [ctrl_event, meta_event]
 		button.shortcut = shortcut
 		button.shortcut_context = self
+
+
+func _register_tag_menu_item(tag: String, item_id: TagMenuItems, key: Key = KEY_NONE, label: String = "") -> void:
+	var popup := more_tools_button.get_popup()
+	var item_idx := popup.item_count
+	popup.add_item(label, item_id, key)
+	popup.set_item_metadata(item_idx, tag)
 
 
 ## Builds a map where result[plain_index] = raw_index.
@@ -188,6 +205,27 @@ func _replace_selection(new_text: String) -> void:
 	text_edit.delete_selection()
 	text_edit.insert_text_at_caret(new_text)
 	text_edit.end_complex_operation()
+
+
+func _apply_tag(tag: String) -> void:
+	var open_tag := "[%s]" % tag
+	var close_tag := "[/%s]" % tag
+
+	match tab_container.current_tab:
+		Tabs.PREVIEW:
+			if preview_rich_text_label.get_selection_from() != -1:
+				_sync_preview_selection_to_text_edit()
+				if _has_surrounding_tags(open_tag, close_tag):
+					_remove_tags(open_tag, close_tag)
+				else:
+					_insert_tags(open_tag, close_tag)
+			preview_rich_text_label.text = text_edit.text
+		Tabs.EDIT:
+			if _has_surrounding_tags(open_tag, close_tag):
+				_remove_tags(open_tag, close_tag)
+			else:
+				_insert_tags(open_tag, close_tag)
+			text_edit.grab_focus()
 
 
 func _insert_tags(open_tag: String, close_tag: String) -> void:
@@ -268,24 +306,12 @@ func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag:
 
 func _on_tag_button_pressed(button: Button) -> void:
 	var tag: String = _tag_buttons[button]
-	var open_tag := "[%s]" % tag
-	var close_tag := "[/%s]" % tag
+	_apply_tag(tag)
 
-	match tab_container.current_tab:
-		Tabs.PREVIEW:
-			if preview_rich_text_label.get_selection_from() != -1:
-				_sync_preview_selection_to_text_edit()
-				if _has_surrounding_tags(open_tag, close_tag):
-					_remove_tags(open_tag, close_tag)
-				else:
-					_insert_tags(open_tag, close_tag)
-			preview_rich_text_label.text = text_edit.text
-		Tabs.EDIT:
-			if _has_surrounding_tags(open_tag, close_tag):
-				_remove_tags(open_tag, close_tag)
-			else:
-				_insert_tags(open_tag, close_tag)
-			text_edit.grab_focus()
+
+func _on_more_tools_index_pressed(index: int) -> void:
+	var tag: String = more_tools_button.get_popup().get_item_metadata(index)
+	_apply_tag(tag)
 
 
 func _on_tab_container_tab_changed(tab: int) -> void:

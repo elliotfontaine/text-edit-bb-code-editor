@@ -43,6 +43,10 @@ var wrap_lines: bool = true
 
 var _view_mode: ViewMode = ViewMode.TABS
 var _active_split_container: SplitContainer = null
+var _position_map: PackedInt32Array
+
+## Maps each button to its BBCode tag name.
+var _tag_buttons: Dictionary = { }
 
 #@onready var tabs_area: MarginContainer = %MarginContainer
 #@onready var split_area: VBoxContainer = %SplitArea
@@ -67,9 +71,6 @@ var _active_split_container: SplitContainer = null
 @onready var more_tools_button: MenuButton = %MoreToolsButton
 @onready var view_mode_button: Button = %ViewModeButton
 
-## Maps each button to its BBCode tag name.
-var _tag_buttons: Dictionary = { }
-
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
@@ -77,6 +78,8 @@ func _ready() -> void:
 
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(_on_text_edit_changed)
+	text_edit.caret_changed.connect(_on_text_edit_caret_changed)
+	preview_rich_text_label.gui_input.connect(_on_preview_rich_text_label_gui_input)
 	more_tools_button.get_popup().index_pressed.connect(_on_more_tools_index_pressed)
 	view_mode_button.pressed.connect(_on_view_mode_button_pressed)
 	_update_view_mode_button()
@@ -177,7 +180,8 @@ func _register_tag_menu_item(callback_data: Array, item_id: TagMenuItems, key: K
 
 ## Builds a map where result[plain_index] = raw_index.
 ## Plain text = text without BBCode tags. Raw text = text with BBCode tags.
-func _build_position_map(raw_text: String) -> PackedInt32Array:
+func _update_position_map() -> void:
+	var raw_text := text_edit.text
 	var map: PackedInt32Array = []
 	var i := 0
 	while i < raw_text.length():
@@ -190,34 +194,16 @@ func _build_position_map(raw_text: String) -> PackedInt32Array:
 		i += 1
 	# Append an extra entry for end-of-text positions.
 	map.append(i)
-	return map
+	_position_map = map
+	print("position_map updated")
 
 
-func _plain_to_raw(plain_index: int, position_map: PackedInt32Array) -> int:
+func _plain_to_raw_index(plain_index: int) -> int:
 	if plain_index < 0:
 		return 0
-	if plain_index >= position_map.size():
-		return position_map[position_map.size() - 1]
-	return position_map[plain_index]
-
-
-## Syncs a RichTextLabel selection to the TextEdit by converting plain positions to raw positions.
-func _sync_preview_selection_to_text_edit() -> void:
-	var plain_from := preview_rich_text_label.get_selection_from()
-	var plain_to := preview_rich_text_label.get_selection_to()
-	if plain_from < 0 or plain_to < 0:
-		return
-
-	var raw_text := text_edit.text
-	var map := _build_position_map(raw_text)
-
-	var raw_from := _plain_to_raw(plain_from, map)
-	var raw_to := _plain_to_raw(plain_to, map) + 1
-
-	var from_pos := _flat_to_line_col(raw_text, raw_from)
-	var to_pos := _flat_to_line_col(raw_text, raw_to)
-
-	text_edit.select(from_pos.x, from_pos.y, to_pos.x, to_pos.y)
+	if plain_index >= _position_map.size():
+		return _position_map[_position_map.size() - 1]
+	return _position_map[plain_index]
 
 
 ## Converts a flat character index into a Vector2i(line, column).
@@ -233,8 +219,25 @@ func _flat_to_line_col(text: String, index: int) -> Vector2i:
 	return Vector2i(line, col)
 
 
+## Syncs a RichTextLabel selection to the TextEdit by converting plain positions to raw positions.
+func _sync_preview_selection_to_text_edit() -> void:
+	var plain_from := preview_rich_text_label.get_selection_from()
+	var plain_to := preview_rich_text_label.get_selection_to()
+	if plain_from < 0 or plain_to < 0:
+		return
+
+	var raw_text := text_edit.text
+	var raw_from := _plain_to_raw_index(plain_from)
+	var raw_to := _plain_to_raw_index(plain_to) + 1
+
+	var from_pos := _flat_to_line_col(raw_text, raw_from)
+	var to_pos := _flat_to_line_col(raw_text, raw_to)
+
+	text_edit.select(from_pos.x, from_pos.y, to_pos.x, to_pos.y)
+
+
 ## Returns selection bounds as a dictionary.
-func _get_selection() -> Dictionary:
+func _get_text_edit_selection() -> Dictionary:
 	return {
 		&"text": text_edit.get_selected_text(),
 		&"from_line": text_edit.get_selection_from_line(),
@@ -242,6 +245,41 @@ func _get_selection() -> Dictionary:
 		&"to_line": text_edit.get_selection_to_line(),
 		&"to_col": text_edit.get_selection_to_column(),
 	}
+
+
+func _get_preview_selection() -> Dictionary:
+	return {
+		&"text": preview_rich_text_label.get_selected_text(),
+		&"from_idx": preview_rich_text_label.get_selection_from(),
+		&"to_idx": preview_rich_text_label.get_selection_to(),
+	}
+
+
+func _has_selection_text_edit() -> bool:
+	return (
+		text_edit.get_selection_from_line() != text_edit.get_selection_to_line()
+		or text_edit.get_selection_from_column() != text_edit.get_selection_to_column()
+	)
+
+
+func _has_selection_preview() -> bool:
+	return preview_rich_text_label.get_selection_from() != preview_rich_text_label.get_selection_to()
+
+
+func are_selections_equal() -> bool:
+	var plain_from := preview_rich_text_label.get_selection_from()
+	var plain_to := preview_rich_text_label.get_selection_to()
+	if -1 in [plain_from, plain_to]:
+		return not _has_selection_text_edit()
+	var raw_text := text_edit.text
+	var from_pos := _flat_to_line_col(raw_text, _plain_to_raw_index(plain_from))
+	var to_pos := _flat_to_line_col(raw_text, _plain_to_raw_index(plain_to) + 1)
+	return (
+		text_edit.get_selection_from_line() == from_pos.x
+		and text_edit.get_selection_from_column() == from_pos.y
+		and text_edit.get_selection_to_line() == to_pos.x
+		and text_edit.get_selection_to_column() == to_pos.y
+	)
 
 
 ## Replaces the current selection with new text as a single undo operation.
@@ -269,12 +307,11 @@ func _apply_tag(tag: String) -> void:
 				_remove_tags(open_tag, close_tag)
 			else:
 				_insert_tags(open_tag, close_tag)
-		preview_rich_text_label.text = text_edit.text
 
 
 func _insert_tags(open_tag: String, close_tag: String) -> void:
 	if text_edit.has_selection():
-		var sel := _get_selection()
+		var sel := _get_text_edit_selection()
 		_replace_selection(open_tag + sel.text + close_tag)
 		text_edit.select(
 			sel.from_line,
@@ -291,7 +328,7 @@ func _insert_tags(open_tag: String, close_tag: String) -> void:
 
 
 func _remove_tags(open_tag: String, close_tag: String) -> void:
-	var sel := _get_selection()
+	var sel := _get_text_edit_selection()
 	var selected: String = sel.text
 
 	# If selection includes the tags, strip them from the content.
@@ -330,7 +367,7 @@ func _has_surrounding_tags(open_tag: String, close_tag: String) -> bool:
 	var selected := text_edit.get_selected_text()
 	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
 		return true
-	var sel := _get_selection()
+	var sel := _get_text_edit_selection()
 	return _surrounding_tags_match(sel, open_tag, close_tag)
 
 
@@ -448,6 +485,7 @@ func _on_text_edit_changed() -> void:
 	text_changed.emit()
 	if _view_mode != ViewMode.TABS:
 		preview_rich_text_label.text = text_edit.text
+		_update_position_map()
 
 
 func _on_view_mode_button_pressed() -> void:
@@ -478,3 +516,17 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 			preview_rich_text_label.text = text_edit.text
 		Tabs.EDIT:
 			_sync_preview_selection_to_text_edit()
+
+
+func _on_text_edit_caret_changed() -> void:
+	if not are_selections_equal():
+		# deselect 'cause RTL doesn't allow selection via code
+		preview_rich_text_label.deselect()
+
+
+func _on_preview_rich_text_label_gui_input(event: InputEvent) -> void:
+	if _view_mode == ViewMode.TABS:
+		return
+	elif _has_selection_preview():
+		#print("sync_preview_to_textedit")
+		_sync_preview_selection_to_text_edit()

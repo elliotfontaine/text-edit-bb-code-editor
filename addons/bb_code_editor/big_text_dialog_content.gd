@@ -107,6 +107,7 @@ func get_text() -> String:
 func set_text(text: String) -> void:
 	text_edit.text = text
 	preview_rich_text_label.text = text
+	_update_position_map()
 
 
 func update_theme() -> void:
@@ -178,8 +179,6 @@ func _register_tag_menu_item(callback_data: Array, item_id: TagMenuItems, key: K
 	popup.set_item_metadata(item_idx, callback_data)
 
 
-## Builds a map where result[plain_index] = raw_index.
-## Plain text = text without BBCode tags. Raw text = text with BBCode tags.
 func _update_position_map() -> void:
 	var raw_text := text_edit.text
 	var map: PackedInt32Array = []
@@ -195,9 +194,10 @@ func _update_position_map() -> void:
 	# Append an extra entry for end-of-text positions.
 	map.append(i)
 	_position_map = map
-	print("position_map updated")
 
 
+## Plain text = text without BBCode tags. Raw text = text with BBCode tags.
+## _position_map must be up-to-date for this to work
 func _plain_to_raw_index(plain_index: int) -> int:
 	if plain_index < 0:
 		return 0
@@ -206,7 +206,7 @@ func _plain_to_raw_index(plain_index: int) -> int:
 	return _position_map[plain_index]
 
 
-## Converts a flat character index into a Vector2i(line, column).
+## Converts a TextEdit flat character index into a Vector2i(line, column).
 func _flat_to_line_col(text: String, index: int) -> Vector2i:
 	var line := 0
 	var col := 0
@@ -483,9 +483,8 @@ func _update_view_mode_button() -> void:
 
 func _on_text_edit_changed() -> void:
 	text_changed.emit()
-	if _view_mode != ViewMode.TABS:
-		preview_rich_text_label.text = text_edit.text
-		_update_position_map()
+	preview_rich_text_label.text = text_edit.text
+	_update_position_map()
 
 
 func _on_view_mode_button_pressed() -> void:
@@ -528,5 +527,4 @@ func _on_preview_rich_text_label_gui_input(event: InputEvent) -> void:
 	if _view_mode == ViewMode.TABS:
 		return
 	elif _has_selection_preview():
-		#print("sync_preview_to_textedit")
 		_sync_preview_selection_to_text_edit()

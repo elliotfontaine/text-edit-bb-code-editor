@@ -103,6 +103,7 @@ func get_text() -> String:
 
 func set_text(text: String) -> void:
 	text_edit.text = text
+	preview_rich_text_label.text = text
 
 
 func update_theme() -> void:
@@ -211,7 +212,7 @@ func _sync_preview_selection_to_text_edit() -> void:
 	var map := _build_position_map(raw_text)
 
 	var raw_from := _plain_to_raw(plain_from, map)
-	var raw_to := _plain_to_raw(plain_to + 1, map)
+	var raw_to := _plain_to_raw(plain_to, map) + 1
 
 	var from_pos := _flat_to_line_col(raw_text, raw_from)
 	var to_pos := _flat_to_line_col(raw_text, raw_to)

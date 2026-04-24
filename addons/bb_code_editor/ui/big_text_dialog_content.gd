@@ -5,206 +5,10 @@ signal text_changed
 
 enum Tabs { EDIT, PREVIEW }
 enum ViewMode { TABS, SPLIT_H, SPLIT_V }
-enum TagItems {
-	BOLD,
-	ITALICS,
-	UNDERLINED,
-	STRIKETHROUGH,
-	CHARACTER,
-	PARAGRAPH,
-	LINE_BREAK,
-	H_RULE,
-	CENTER,
-	LEFT,
-	RIGHT,
-	FILL,
-	INDENT,
-	URL,
-	HINT,
-	IMAGE,
-	FONT,
-	FONT_SIZE,
-	DROPCAP,
-	OPENTYPE,
-	LANG,
-	COLOR,
-	BGCOLOR,
-	FGCOLOR,
-	OUTLINE_SIZE,
-	OUTLINE_COLOR,
-	TABLE,
-	CELL,
-	UNORDERED_LIST,
-	ORDERED_LIST,
-	L_BRACKET,
-	R_BRACKET,
-	CODE,
-	UNICODE_LRM,
-	UNICODE_RLM,
-	UNICODE_LRE,
-	UNICODE_RLE,
-	UNICODE_LRO,
-	UNICODE_RLO,
-	UNICODE_PDF,
-	UNICODE_ALM,
-	UNICODE_LRI,
-	UNICODE_RLI,
-	UNICODE_FSI,
-	UNICODE_PDI,
-	UNICODE_ZWJ,
-	UNICODE_ZWNJ,
-	UNICODE_WJ,
-	UNICODE_SHY,
-	CUSTOM_FX,
-}
 
-## AVAILABLE KEYS IN SUBDICTIONARIES:
-## &"tag":
-## &"name":
-## &"default_shortcut":
-## &"cmd_or_ctrl_autoremap":
-## &"icon":
-## &"editor_icon_name":
-## &"options":
-## &"option_placeholders":
-## &"option_tooltips":
-const TAG_DATA: Dictionary[TagItems, Dictionary] = {
-	TagItems.BOLD: {
-		&"tag": "b",
-		&"name": "Bold",
-		&"default_shortcut": KEY_B,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://dgtfdktp8socl"),
-	},
-	TagItems.ITALICS: {
-		&"tag": "i",
-		&"name": "Italics",
-		&"default_shortcut": KEY_I,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://3figal6dtsj5"),
-	},
-	TagItems.UNDERLINED: {
-		&"tag": "u",
-		&"name": "Underlined",
-		&"default_shortcut": KEY_U,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://bkrywktvttj7f"),
-	},
-	TagItems.STRIKETHROUGH: {
-		&"tag": "s",
-		&"name": "Strikethrough",
-		&"default_shortcut": KEY_K,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://duojclf1opxv6"),
-	},
-	TagItems.LEFT: {
-		&"tag": "left",
-		&"name": "Align Left",
-		&"default_shortcut": KEY_L,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://d1egsd2fescea"),
-	},
-	TagItems.CENTER: {
-		&"tag": "center",
-		&"name": "Center Text",
-		&"default_shortcut": KEY_E,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://bbyfi0vq1rth2"),
-	},
-	TagItems.RIGHT: {
-		&"tag": "right",
-		&"name": "Align Right",
-		&"default_shortcut": KEY_R,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://cf87dob26g2xf"),
-	},
-	TagItems.FILL: {
-		&"tag": "fill",
-		&"name": "Justify Text",
-		&"default_shortcut": KEY_J,
-		&"cmd_or_ctrl_autoremap": true,
-		&"icon": preload("uid://c0s3550umn35h"),
-	},
-	TagItems.FONT: {
-		&"tag": "font",
-		&"name": "Custom Font",
-		&"editor_icon_name": &"FontItem",
-		&"options": [
-			"name", "size", "glyph_spacing", "space_spacing",
-			"top_spacing", "bottom_spacing", "embolden", "face_index",
-			"slant", "opentype_variation", "opentype_features"
-		],
-		&"required_options": ["name"], # name is the font resource path
-		&"allowed_single_options": ["name"],
-	},
-	TagItems.FONT_SIZE: {
-		&"tag": "font_size",
-		&"name": "Font Size",
-		&"editor_icon_name": &"FontSize",
-		&"options": ["size"],
-		&"required_options": ["size"],
-		&"allowed_single_options": ["size"],
-		&"option_placeholders": { "size": "16"},
-	},
-	TagItems.COLOR: {
-		&"tag": "color",
-		&"name": "Text Color",
-		&"editor_icon_name": &"PackedColorArray",
-		&"options": ["color"],
-		&"required_options": ["color"],
-		&"allowed_single_options": ["color"],
-		&"option_placeholders": { "color": "RED or #ff0000"},
-	},
-	TagItems.IMAGE: {
-		&"tag": "img",
-		&"name": "Image",
-		&"editor_icon_name": &"Image",
-		&"options": ["color", "height", "width", "region", "pad", "tooltip", "align", "alt"],
-		&"allowed_single_options": ["width", "align"],
-		&"option_placeholders": { "pad": "false (default), true"},
-		&"option_tooltips": {
-			"color": "Color tint of the image (modulation).",
-			"height": "Target height of the image in pixels.",
-			"width": "Target width of the image in pixels.",
-			"region": "Region rect of the image. This can be used to display a single image from a spritesheet.",
-			"pad": "If set to true, and the image is smaller than the size specified by width and height, the image padding is added to match the size instead of upscaling.",
-			"tooltip": "Image tooltip.",
-			"align": "Image alignment to the surrounding text.",
-			"alt": "Image description for assistive apps (screen reader).",
-		},
-	},
-	TagItems.URL: {
-		&"tag": "url",
-		&"name": "URL Link",
-		&"editor_icon_name": &"Instance",
-		&"options": ["href", "underline", "tooltip"],
-		&"allowed_single_options": ["href"],
-		&"option_placeholders": { "href": "https://example.com", "underline": "always (default), never, hover" },
-		&"option_tooltips": {
-			"href": "URL target address.",
-			"underline": "URL underlining mode.",
-			"tooltip": "URL tooltip.",
-		},
-	},
-	TagItems.CODE: {
-		&"tag": "code",
-		&"name": "Code",
-	},
-	TagItems.DROPCAP: {
-		&"tag": "dropcap",
-		&"name": "Dropcap",
-		&"options": ["font", "font_size", "color", "outline_size", "outline_color", "margins"],
-		&"option_placeholders": { "margins": "left,top,right,bottom" },
-		&"option_tooltips": {
-			"font": "Font resource path",
-			"font_size": "Font size in pixels",
-			"color": "Text color, e.g. #ff0000",
-			"outline_size": "Outline thickness in pixels",
-			"outline_color": "Outline color, e.g. #000000",
-			"margins": "Space around the drop cap (left,top,right,bottom)",
-		},
-	},
-}
+const CONSTANTS := preload("uid://bptxjeut4j41a")
+const TagItems := CONSTANTS.TagItems
+const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 
 var expression: bool = false
 var monospaced: bool = false
@@ -253,11 +57,11 @@ func _ready() -> void:
 	_add_toolbar_button(TagItems.FONT)
 	_add_toolbar_button(TagItems.FONT_SIZE)
 	_add_toolbar_vsep()
-	
+
 	_add_toolbar_button(TagItems.IMAGE)
 	_add_toolbar_button(TagItems.URL)
 	_add_toolbar_vsep()
-	
+
 	_add_toolbar_button(TagItems.LEFT)
 	_add_toolbar_button(TagItems.CENTER)
 	_add_toolbar_button(TagItems.RIGHT)
@@ -324,16 +128,17 @@ func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
 	var tag_data = TAG_DATA.get(item)
 	if not tag_data:
 		return
-	
+
 	if not button:
 		button = Button.new()
 		toolbar.add_child(button)
-	
+
 	button.tooltip_text = tag_data.get(&"name", "") + str(" [", tag_data[&"tag"], "]")
 	button.icon = tag_data.get(&"icon")
 	if not button.icon:
 		button.icon = get_theme_icon(
-			tag_data.get(&"editor_icon_name", &""), &"EditorIcons"
+			tag_data.get(&"editor_icon_name", &""),
+			&"EditorIcons",
 		)
 	if not button.icon:
 		button.text = tag_data.get(&"name", "?")
@@ -343,14 +148,15 @@ func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
 		var key_event := InputEventKey.new()
 		key_event.keycode = key
 		key_event.command_or_control_autoremap = tag_data.get(
-			&"cmd_or_ctrl_autoremap", false
+			&"cmd_or_ctrl_autoremap",
+			false,
 		)
 		shortcut.events.append(key_event)
 		button.shortcut = shortcut
 		button.shortcut_context = self
-	
+
 	_tag_buttons[button] = item
-	
+
 	if tag_data.get(&"options"):
 		button.pressed.connect(_open_complex_tag_dialog.bind(item))
 	else:
@@ -363,9 +169,9 @@ func _add_more_tools_menu_item(tag_item: TagItems) -> void:
 	var popup := more_tools_button.get_popup()
 	var tag_data := TAG_DATA[tag_item]
 	var menu_item_idx := popup.item_count
-	
+
 	popup.add_item(tag_data.get(&"name") + str(" [", tag_data[&"tag"], "]"), tag_item)
-	
+
 	var callback: Callable = (
 		_open_complex_tag_dialog.bind(tag_item)
 		if tag_data.get(&"options")
@@ -374,7 +180,7 @@ func _add_more_tools_menu_item(tag_item: TagItems) -> void:
 	var icon = tag_data.get(&"icon")
 	if not icon and tag_data.has(&"editor_icon_name"):
 		icon = get_theme_icon(tag_data.get(&"editor_icon_name"), &"EditorIcons")
-	
+
 	popup.set_item_metadata(menu_item_idx, callback)
 	if icon:
 		popup.set_item_icon(menu_item_idx, icon)
@@ -382,6 +188,7 @@ func _add_more_tools_menu_item(tag_item: TagItems) -> void:
 
 func _add_toolbar_vsep():
 	toolbar.add_child(VSeparator.new())
+
 
 func _update_position_map() -> void:
 	var raw_text := text_edit.text
@@ -635,8 +442,8 @@ func _apply_complex_tag(item: TagItems, option_line_edits: Dictionary[String, Li
 	var options := tag_data.get(&"options", [])
 	var required_options := tag_data.get(&"required_options", [])
 	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
-	
-	var filled_options: Dictionary[String, String] = {}
+
+	var filled_options: Dictionary[String, String] = { }
 	for option in options:
 		var value: String = option_line_edits[option].text.strip_edges()
 		if not value.is_empty():

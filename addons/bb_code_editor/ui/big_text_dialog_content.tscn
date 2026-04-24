@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://u6c54xy5q6xr"]
 
-[ext_resource type="Script" uid="uid://cao25yathangi" path="res://addons/bb_code_editor/big_text_dialog_content.gd" id="1_ccl51"]
+[ext_resource type="Script" uid="uid://cao25yathangi" path="res://addons/bb_code_editor/ui/big_text_dialog_content.gd" id="1_ccl51"]
 [ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://addons/bb_code_editor/assets/GuiTabMenuHl.svg" id="9_n0c4p"]
 [ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="10_72ejs"]
 

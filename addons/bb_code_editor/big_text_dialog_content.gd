@@ -206,6 +206,14 @@ func _plain_to_raw_index(plain_index: int) -> int:
 	return _position_map[plain_index]
 
 
+## Returns the (line, col) reached after writing `text` starting at (start_line, start_col).
+func _text_end_pos(text: String, start_line: int, start_col: int) -> Vector2i:
+	var nl := text.rfind("\n")
+	if nl == -1:
+		return Vector2i(start_line, start_col + text.length())
+	return Vector2i(start_line + text.count("\n"), text.length() - nl - 1)
+
+
 ## Converts a TextEdit flat character index into a Vector2i(line, column).
 func _flat_to_line_col(text: String, index: int) -> Vector2i:
 	var line := 0
@@ -317,7 +325,7 @@ func _insert_tags(open_tag: String, close_tag: String) -> void:
 			sel.from_line,
 			sel.from_col + open_tag.length(),
 			sel.to_line,
-			sel.to_col + open_tag.length(),
+			sel.to_col + (open_tag.length() if sel.from_line == sel.to_line else 0),
 		)
 	else:
 		var caret_line := text_edit.get_caret_line()
@@ -338,12 +346,8 @@ func _remove_tags(open_tag: String, close_tag: String) -> void:
 			selected.length() - open_tag.length() - close_tag.length(),
 		)
 		_replace_selection(inner)
-		text_edit.select(
-			sel.from_line,
-			sel.from_col,
-			sel.from_line,
-			sel.from_col + inner.length(),
-		)
+		var end := _text_end_pos(inner, sel.from_line, sel.from_col)
+		text_edit.select(sel.from_line, sel.from_col, end.x, end.y)
 		return
 
 	# Tags are outside the selection: expand, delete, reinsert inner text.
@@ -355,12 +359,8 @@ func _remove_tags(open_tag: String, close_tag: String) -> void:
 		sel.to_col + close_tag.length(),
 	)
 	_replace_selection(selected)
-	text_edit.select(
-		sel.from_line,
-		expanded_from_col,
-		sel.to_line,
-		expanded_from_col + selected.length(),
-	)
+	var end := _text_end_pos(selected, sel.from_line, expanded_from_col)
+	text_edit.select(sel.from_line, expanded_from_col, end.x, end.y)
 
 
 func _has_surrounding_tags(open_tag: String, close_tag: String) -> bool:

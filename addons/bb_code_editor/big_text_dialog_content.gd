@@ -5,28 +5,197 @@ signal text_changed
 
 enum Tabs { EDIT, PREVIEW }
 enum ViewMode { TABS, SPLIT_H, SPLIT_V }
-enum TagMenuItems {
-	CODE,
+enum TagItems {
+	BOLD,
+	ITALICS,
+	UNDERLINED,
+	STRIKETHROUGH,
+	CHARACTER,
+	PARAGRAPH,
+	LINE_BREAK,
+	H_RULE,
+	CENTER,
+	LEFT,
+	RIGHT,
+	FILL,
+	INDENT,
 	URL,
+	HINT,
+	IMAGE,
+	FONT,
+	FONT_SIZE,
 	DROPCAP,
+	OPENTYPE,
+	LANG,
+	COLOR,
+	BGCOLOR,
+	FGCOLOR,
+	OUTLINE_SIZE,
+	OUTLINE_COLOR,
+	TABLE,
+	CELL,
+	UNORDERED_LIST,
+	ORDERED_LIST,
+	L_BRACKET,
+	R_BRACKET,
+	CODE,
+	UNICODE_LRM,
+	UNICODE_RLM,
+	UNICODE_LRE,
+	UNICODE_RLE,
+	UNICODE_LRO,
+	UNICODE_RLO,
+	UNICODE_PDF,
+	UNICODE_ALM,
+	UNICODE_LRI,
+	UNICODE_RLI,
+	UNICODE_FSI,
+	UNICODE_PDI,
+	UNICODE_ZWJ,
+	UNICODE_ZWNJ,
+	UNICODE_WJ,
+	UNICODE_SHY,
+	CUSTOM_FX,
 }
 
-const TAG_OPTIONS: Dictionary = {
-	TagMenuItems.URL: {
+## AVAILABLE KEYS IN SUBDICTIONARIES:
+## &"tag":
+## &"name":
+## &"default_shortcut":
+## &"cmd_or_ctrl_autoremap":
+## &"icon":
+## &"editor_icon_name":
+## &"options":
+## &"option_placeholders":
+## &"option_tooltips":
+const TAG_DATA: Dictionary[TagItems, Dictionary] = {
+	TagItems.BOLD: {
+		&"tag": "b",
+		&"name": "Bold",
+		&"default_shortcut": KEY_B,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://dgtfdktp8socl"),
+	},
+	TagItems.ITALICS: {
+		&"tag": "i",
+		&"name": "Italics",
+		&"default_shortcut": KEY_I,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://3figal6dtsj5"),
+	},
+	TagItems.UNDERLINED: {
+		&"tag": "u",
+		&"name": "Underlined",
+		&"default_shortcut": KEY_U,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://bkrywktvttj7f"),
+	},
+	TagItems.STRIKETHROUGH: {
+		&"tag": "s",
+		&"name": "Strikethrough",
+		&"default_shortcut": KEY_K,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://duojclf1opxv6"),
+	},
+	TagItems.LEFT: {
+		&"tag": "left",
+		&"name": "Align Left",
+		&"default_shortcut": KEY_L,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://d1egsd2fescea"),
+	},
+	TagItems.CENTER: {
+		&"tag": "center",
+		&"name": "Center Text",
+		&"default_shortcut": KEY_E,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://bbyfi0vq1rth2"),
+	},
+	TagItems.RIGHT: {
+		&"tag": "right",
+		&"name": "Align Right",
+		&"default_shortcut": KEY_R,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://cf87dob26g2xf"),
+	},
+	TagItems.FILL: {
+		&"tag": "fill",
+		&"name": "Justify Text",
+		&"default_shortcut": KEY_J,
+		&"cmd_or_ctrl_autoremap": true,
+		&"icon": preload("uid://c0s3550umn35h"),
+	},
+	TagItems.FONT: {
+		&"tag": "font",
+		&"name": "Custom Font",
+		&"editor_icon_name": &"FontItem",
+		&"options": [
+			"name", "size", "glyph_spacing", "space_spacing",
+			"top_spacing", "bottom_spacing", "embolden", "face_index",
+			"slant", "opentype_variation", "opentype_features"
+		],
+		&"required_options": ["name"], # name is the font resource path
+		&"allowed_single_options": ["name"],
+	},
+	TagItems.FONT_SIZE: {
+		&"tag": "font_size",
+		&"name": "Font Size",
+		&"editor_icon_name": &"FontSize",
+		&"options": ["size"],
+		&"required_options": ["size"],
+		&"allowed_single_options": ["size"],
+		&"option_placeholders": { "size": "16"},
+	},
+	TagItems.COLOR: {
+		&"tag": "color",
+		&"name": "Text Color",
+		&"editor_icon_name": &"PackedColorArray",
+		&"options": ["color"],
+		&"required_options": ["color"],
+		&"allowed_single_options": ["color"],
+		&"option_placeholders": { "color": "RED or #ff0000"},
+	},
+	TagItems.IMAGE: {
+		&"tag": "img",
+		&"name": "Image",
+		&"editor_icon_name": &"Image",
+		&"options": ["color", "height", "width", "region", "pad", "tooltip", "align", "alt"],
+		&"allowed_single_options": ["width", "align"],
+		&"option_placeholders": { "pad": "false (default), true"},
+		&"option_tooltips": {
+			"color": "Color tint of the image (modulation).",
+			"height": "Target height of the image in pixels.",
+			"width": "Target width of the image in pixels.",
+			"region": "Region rect of the image. This can be used to display a single image from a spritesheet.",
+			"pad": "If set to true, and the image is smaller than the size specified by width and height, the image padding is added to match the size instead of upscaling.",
+			"tooltip": "Image tooltip.",
+			"align": "Image alignment to the surrounding text.",
+			"alt": "Image description for assistive apps (screen reader).",
+		},
+	},
+	TagItems.URL: {
 		&"tag": "url",
+		&"name": "URL Link",
+		&"editor_icon_name": &"Instance",
 		&"options": ["href", "underline", "tooltip"],
-		&"placeholders": { "href": "https://example.com", "underline": "always (default), never, hover" },
-		&"tooltips": {
+		&"allowed_single_options": ["href"],
+		&"option_placeholders": { "href": "https://example.com", "underline": "always (default), never, hover" },
+		&"option_tooltips": {
 			"href": "URL target address.",
 			"underline": "URL underlining mode.",
 			"tooltip": "URL tooltip.",
 		},
 	},
-	TagMenuItems.DROPCAP: {
+	TagItems.CODE: {
+		&"tag": "code",
+		&"name": "Code",
+	},
+	TagItems.DROPCAP: {
 		&"tag": "dropcap",
+		&"name": "Dropcap",
 		&"options": ["font", "font_size", "color", "outline_size", "outline_color", "margins"],
-		&"placeholders": { "margins": "left,top,right,bottom" },
-		&"tooltips": {
+		&"option_placeholders": { "margins": "left,top,right,bottom" },
+		&"option_tooltips": {
 			"font": "Font resource path",
 			"font_size": "Font size in pixels",
 			"color": "Text color, e.g. #ff0000",
@@ -46,7 +215,7 @@ var _active_split_container: SplitContainer = null
 var _position_map: PackedInt32Array
 
 ## Maps each button to its BBCode tag name.
-var _tag_buttons: Dictionary = { }
+var _tag_buttons: Dictionary[Button, TagItems] = { }
 
 #@onready var tabs_area: MarginContainer = %MarginContainer
 #@onready var split_area: VBoxContainer = %SplitArea
@@ -60,14 +229,6 @@ var _tag_buttons: Dictionary = { }
 # Toolbar and buttons
 @onready var toolbar: HBoxContainer = %Toolbar
 @onready var toolbar_spacer: Control = %ToolbarSpacer
-@onready var bold_button: Button = %BoldButton
-@onready var italics_button: Button = %ItalicsButton
-@onready var underlined_button: Button = %UnderlinedButton
-@onready var strikethrough_button: Button = %StrikethroughButton
-@onready var align_left_button: Button = %AlignLeftButton
-@onready var align_center_button: Button = %AlignCenterButton
-@onready var align_right_button: Button = %AlignRightButton
-@onready var align_justify_button: Button = %AlignJustifyButton
 @onready var more_tools_button: MenuButton = %MoreToolsButton
 @onready var view_mode_button: Button = %ViewModeButton
 
@@ -84,19 +245,29 @@ func _ready() -> void:
 	view_mode_button.pressed.connect(_on_view_mode_button_pressed)
 	_update_view_mode_button()
 
-	_register_tag_button(bold_button, "b", KEY_B, "Bold")
-	_register_tag_button(italics_button, "i", KEY_I, "Italics")
-	_register_tag_button(underlined_button, "u", KEY_U, "Underlined")
-	_register_tag_button(strikethrough_button, "s", KEY_S, "Strikethrough")
-	_register_tag_button(align_left_button, "left", KEY_L, "Align Left")
-	_register_tag_button(align_center_button, "center", KEY_E, "Center Text")
-	_register_tag_button(align_right_button, "right", KEY_R, "Align Right")
-	_register_tag_button(align_justify_button, "fill", KEY_J, "Justify Text")
+	_add_toolbar_button(TagItems.BOLD)
+	_add_toolbar_button(TagItems.ITALICS)
+	_add_toolbar_button(TagItems.UNDERLINED)
+	_add_toolbar_button(TagItems.STRIKETHROUGH)
+	_add_toolbar_button(TagItems.COLOR)
+	_add_toolbar_button(TagItems.FONT)
+	_add_toolbar_button(TagItems.FONT_SIZE)
+	_add_toolbar_vsep()
+	
+	_add_toolbar_button(TagItems.IMAGE)
+	_add_toolbar_button(TagItems.URL)
+	_add_toolbar_vsep()
+	
+	_add_toolbar_button(TagItems.LEFT)
+	_add_toolbar_button(TagItems.CENTER)
+	_add_toolbar_button(TagItems.RIGHT)
+	_add_toolbar_button(TagItems.FILL)
+	_add_toolbar_vsep()
 
-	_register_tag_menu_item([&"_apply_tag", "code"], TagMenuItems.CODE, KEY_NONE, "[code] Format as code")
-	_register_tag_menu_item([&"_open_complex_tag_dialog", TagMenuItems.URL], TagMenuItems.URL, KEY_NONE, "[url] Format as hyperlink")
-	_register_tag_menu_item([&"_open_complex_tag_dialog", TagMenuItems.DROPCAP], TagMenuItems.DROPCAP, KEY_NONE, "[dropcap] Drop cap letter")
+	_add_more_tools_menu_item(TagItems.CODE)
+	_add_more_tools_menu_item(TagItems.DROPCAP)
 
+	toolbar.move_child(more_tools_button, toolbar.get_child_count() - 1)
 	update_theme()
 
 
@@ -149,35 +320,68 @@ func update_theme() -> void:
 	text_edit.add_theme_constant_override(&"wrap_offset", 0)
 
 
-func _register_tag_button(button: Button, tag: String, key: Key = KEY_NONE, tooltip: String = "") -> void:
-	_tag_buttons[button] = tag
-	button.pressed.connect(_on_tag_button_pressed.bind(button))
-	button.tooltip_text = tooltip
-
-	if key != KEY_NONE:
+func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
+	var tag_data = TAG_DATA.get(item)
+	if not tag_data:
+		return
+	
+	if not button:
+		button = Button.new()
+		toolbar.add_child(button)
+	
+	button.tooltip_text = tag_data.get(&"name", "") + str(" [", tag_data[&"tag"], "]")
+	button.icon = tag_data.get(&"icon")
+	if not button.icon:
+		button.icon = get_theme_icon(
+			tag_data.get(&"editor_icon_name", &""), &"EditorIcons"
+		)
+	if not button.icon:
+		button.text = tag_data.get(&"name", "?")
+	var key: Key = tag_data.get(&"default_shortcut", KEY_NONE)
+	if key:
 		var shortcut := Shortcut.new()
-
-		var ctrl_event := InputEventKey.new()
-		ctrl_event.keycode = key
-		ctrl_event.ctrl_pressed = true
-
-		var meta_event := InputEventKey.new()
-		meta_event.keycode = key
-		meta_event.meta_pressed = true
-
-		shortcut.events = [ctrl_event, meta_event]
+		var key_event := InputEventKey.new()
+		key_event.keycode = key
+		key_event.command_or_control_autoremap = tag_data.get(
+			&"cmd_or_ctrl_autoremap", false
+		)
+		shortcut.events.append(key_event)
 		button.shortcut = shortcut
 		button.shortcut_context = self
+	
+	_tag_buttons[button] = item
+	
+	if tag_data.get(&"options"):
+		button.pressed.connect(_open_complex_tag_dialog.bind(item))
+	else:
+		button.pressed.connect(_apply_tag.bind(item))
 
 
 ## [param callback_data] must be a array with 2 elements: [ callback (StringName), parameters(Array) ]
 ## See [method _on_more_tools_index_pressed]
-func _register_tag_menu_item(callback_data: Array, item_id: TagMenuItems, key: Key = KEY_NONE, label: String = "") -> void:
+func _add_more_tools_menu_item(tag_item: TagItems) -> void:
 	var popup := more_tools_button.get_popup()
-	var item_idx := popup.item_count
-	popup.add_item(label, item_id, key)
-	popup.set_item_metadata(item_idx, callback_data)
+	var tag_data := TAG_DATA[tag_item]
+	var menu_item_idx := popup.item_count
+	
+	popup.add_item(tag_data.get(&"name") + str(" [", tag_data[&"tag"], "]"), tag_item)
+	
+	var callback: Callable = (
+		_open_complex_tag_dialog.bind(tag_item)
+		if tag_data.get(&"options")
+		else _apply_tag.bind(tag_item)
+	)
+	var icon = tag_data.get(&"icon")
+	if not icon and tag_data.has(&"editor_icon_name"):
+		icon = get_theme_icon(tag_data.get(&"editor_icon_name"), &"EditorIcons")
+	
+	popup.set_item_metadata(menu_item_idx, callback)
+	if icon:
+		popup.set_item_icon(menu_item_idx, icon)
 
+
+func _add_toolbar_vsep():
+	toolbar.add_child(VSeparator.new())
 
 func _update_position_map() -> void:
 	var raw_text := text_edit.text
@@ -298,7 +502,8 @@ func _replace_selection(new_text: String) -> void:
 	text_edit.end_complex_operation()
 
 
-func _apply_tag(tag: String) -> void:
+func _apply_tag(item: TagItems) -> void:
+	var tag: String = TAG_DATA[item].get(&"tag")
 	var open_tag := "[%s]" % tag
 	var close_tag := "[/%s]" % tag
 
@@ -385,21 +590,22 @@ func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag:
 	return before == open_tag and after == close_tag
 
 
-func _open_complex_tag_dialog(item_id: int) -> void:
-	var config: Dictionary = TAG_OPTIONS[item_id]
-	var tag: String = config[&"tag"]
-	var options: Array = config[&"options"]
-	var placeholders: Dictionary = config.get(&"placeholders", { })
-	var tooltips: Dictionary = config.get(&"tooltips", { })
+func _open_complex_tag_dialog(item: TagItems) -> void:
+	var tag_data: Dictionary = TAG_DATA[item]
+	var tag: String = tag_data[&"tag"]
+	var tag_name: String = tag_data[&"name"]
+	var options: Array = tag_data[&"options"]
+	var placeholders: Dictionary = tag_data.get(&"option_placeholders", { })
+	var tooltips: Dictionary = tag_data.get(&"option_tooltips", { })
 
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Insert [%s] Tag" % tag
+	dialog.title = "Insert %s Tag" % (tag_name if tag_name else str("[", tag, "]"))
 
 	var grid := GridContainer.new()
 	grid.columns = 2
 	dialog.add_child(grid)
 
-	var line_edits: Dictionary = { }
+	var line_edits: Dictionary[String, LineEdit] = { }
 	for option in options:
 		var label := Label.new()
 		label.text = option
@@ -415,20 +621,41 @@ func _open_complex_tag_dialog(item_id: int) -> void:
 	add_child(dialog)
 	dialog.confirmed.connect(
 		func() -> void:
-			_apply_complex_tag(tag, options, line_edits)
+			_apply_complex_tag(item, line_edits)
 			dialog.queue_free()
 	)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
 
-func _apply_complex_tag(tag: String, options: Array, line_edits: Dictionary) -> void:
+func _apply_complex_tag(item: TagItems, option_line_edits: Dictionary[String, LineEdit]) -> void:
 	var attrs := ""
+	var tag_data := TAG_DATA[item]
+	var tag := tag_data.get(&"tag")
+	var options := tag_data.get(&"options", [])
+	var required_options := tag_data.get(&"required_options", [])
+	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
+	
+	var filled_options: Dictionary[String, String] = {}
 	for option in options:
-		var value: String = line_edits[option].text.strip_edges()
+		var value: String = option_line_edits[option].text.strip_edges()
 		if not value.is_empty():
-			attrs += " %s=%s" % [option, value]
-	var open_tag := "[%s%s]" % [tag, attrs]
+			filled_options[option] = value
+
+	for required in required_options:
+		if not filled_options.has(required):
+			push_error("BBCode tag [%s] is missing required option: %s" % [tag, required])
+			return
+
+	var open_tag: String
+	if filled_options.size() == 1 and filled_options.keys().front() in allowed_single_options:
+		var single_value: String = filled_options.values().front()
+		open_tag = "[%s=%s]" % [tag, single_value]
+	else:
+		for option in filled_options:
+			attrs += " %s=%s" % [option, filled_options[option]]
+		open_tag = "[%s%s]" % [tag, attrs]
+
 	var close_tag := "[/%s]" % tag
 	_insert_tags(open_tag, close_tag)
 
@@ -498,13 +725,13 @@ func _on_view_mode_button_pressed() -> void:
 
 
 func _on_tag_button_pressed(button: Button) -> void:
-	var tag: String = _tag_buttons[button]
-	_apply_tag(tag)
+	var item: TagItems = _tag_buttons[button]
+	_apply_tag(item)
 
 
 func _on_more_tools_index_pressed(index: int) -> void:
-	var callback_data: Array = more_tools_button.get_popup().get_item_metadata(index)
-	call(callback_data[0], callback_data[1])
+	var callback: Callable = more_tools_button.get_popup().get_item_metadata(index)
+	callback.call()
 
 
 func _on_tab_container_tab_changed(tab: int) -> void:

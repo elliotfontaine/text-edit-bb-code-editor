@@ -13,13 +13,13 @@ var _opts_re := RegEx.new()
 
 func _init() -> void:
 	# [^\[\]"']* stops at quotes so "str]i[ng" or 'str]i[ng' doesn't break the tag boundary
-	_tag_re.compile("\\[/?[^\\[\\]\"']*(?:(?:\"[^\"]*\"|'[^']*')[^\\[\\]\"']*)*\\]")
+	_tag_re.compile(r"\[/?[^\[\]\"']*(?:(?:\"[^\"]*\"|'[^']*')[^\[\]\"']*)*\]")
 	# Captures tag name right after [ or [/
-	_tagname_re.compile("^\\[/?([a-zA-Z][a-zA-Z0-9_]*)")
+	_tagname_re.compile(r"^\[/?([a-zA-Z][a-zA-Z0-9_]*)")
 	# Direct value with no key name — e.g. [color=RED]
-	_single_val_re.compile("^(\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\\]\"']+)")
+	_single_val_re.compile(r"^(\s*=\s*)(\"[^\"]*\"|'[^']*'|[^\s\]\"']+)")
 	# Named options: key=value (value may be double- or single-quoted)
-	_opts_re.compile("([a-zA-Z_][a-zA-Z0-9_-]*)(\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\\]\"']+)")
+	_opts_re.compile(r"([a-zA-Z][a-zA-Z0-9_-]*)(\s*=\s*)(\"[^\"]*\"|'[^']*'|[^\s\]\"']+)")
 
 
 func _get_line_syntax_highlighting(line: int) -> Dictionary:

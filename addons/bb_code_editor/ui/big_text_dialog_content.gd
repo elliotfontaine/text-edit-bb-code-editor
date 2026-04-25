@@ -39,9 +39,9 @@ var _position_map: PackedInt32Array
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
-	
+
 	text_edit.syntax_highlighter = BBCodeSyntaxHighLighter.new()
-	
+
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(_on_text_edit_changed)
 	text_edit.caret_changed.connect(_on_text_edit_caret_changed)
@@ -120,6 +120,10 @@ func update_theme() -> void:
 		toolbar_spacer.custom_minimum_size.x = tabs_total_width
 	else:
 		toolbar_spacer.custom_minimum_size.x = 0
+
+	for node: Control in toolbar.get_children():
+		if node is Button:
+			node.theme_type_variation = &"FlatMenuButton"
 
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)

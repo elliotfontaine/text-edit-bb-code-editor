@@ -70,6 +70,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
+theme_type_variation = &"FlatMenuButton"
 icon = ExtResource("9_n0c4p")
 flat = false
 

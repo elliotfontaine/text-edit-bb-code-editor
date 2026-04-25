@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://u6c54xy5q6xr"]
 
 [ext_resource type="Script" uid="uid://cao25yathangi" path="res://addons/bb_code_editor/ui/big_text_dialog_content.gd" id="1_ccl51"]
-[ext_resource type="Texture2D" uid="uid://clvp40wqiptbu" path="res://addons/bb_code_editor/assets/GuiTabMenuHl.svg" id="9_n0c4p"]
+[ext_resource type="PackedScene" uid="uid://ba58cw67vhltv" path="res://addons/bb_code_editor/ui/toolbar.tscn" id="2_co8fo"]
 [ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="10_72ejs"]
 
 [sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_ccl51"]
@@ -15,7 +15,6 @@ offset_bottom = 351.0
 script = ExtResource("1_ccl51")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=809937630]
-unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -53,26 +52,9 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Toolbar" type="HBoxContainer" parent="MarginContainer/SplitArea" unique_id=1411930492]
+[node name="Toolbar" parent="MarginContainer/SplitArea" unique_id=1314540799 instance=ExtResource("2_co8fo")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-mouse_filter = 2
-alignment = 2
-
-[node name="ToolbarSpacer" type="Control" parent="MarginContainer/SplitArea/Toolbar" unique_id=40305721]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="MoreToolsButton" type="MenuButton" parent="MarginContainer/SplitArea/Toolbar" unique_id=1384072647]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-theme_type_variation = &"FlatMenuButton"
-icon = ExtResource("9_n0c4p")
-flat = false
 
 [node name="VSplitContainer" type="VSplitContainer" parent="MarginContainer/SplitArea" unique_id=255859246]
 unique_name_in_owner = true
@@ -106,4 +88,3 @@ layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Change Split Mode"
 icon = SubResource("PlaceholderTexture2D_ccl51")
-flat = true

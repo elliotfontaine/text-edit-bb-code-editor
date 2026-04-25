@@ -10,6 +10,7 @@ const CONSTANTS := preload("uid://bptxjeut4j41a")
 const BBCodeSyntaxHighLighter := preload("uid://duaq5ngv3mop5")
 const TagItems := CONSTANTS.TagItems
 const TagEditorType := CONSTANTS.TagEditorType
+const Toolbar := preload("uid://cu4aey8xr0dhr")
 const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 
 var expression: bool = false
@@ -20,8 +21,6 @@ var _view_mode: ViewMode = ViewMode.TABS
 var _active_split_container: SplitContainer = null
 var _position_map: PackedInt32Array
 
-#@onready var tabs_area: MarginContainer = %MarginContainer
-#@onready var split_area: VBoxContainer = %SplitArea
 @onready var tab_container: TabContainer = %TabContainer
 @onready var v_split_container: VSplitContainer = %VSplitContainer
 @onready var h_split_container: HSplitContainer = %HSplitContainer
@@ -30,9 +29,7 @@ var _position_map: PackedInt32Array
 @onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
 
 # Toolbar and buttons
-@onready var toolbar: HBoxContainer = %Toolbar
-@onready var toolbar_spacer: Control = %ToolbarSpacer
-@onready var more_tools_button: MenuButton = %MoreToolsButton
+@onready var toolbar: Toolbar = %Toolbar
 @onready var view_mode_button: Button = %ViewModeButton
 
 
@@ -41,39 +38,40 @@ func _ready() -> void:
 		return
 
 	text_edit.syntax_highlighter = BBCodeSyntaxHighLighter.new()
-
+	
+	toolbar.tag_requested.connect(_apply_tag)
+	toolbar.single_value_tag_requested.connect(_apply_single_value_tag)
+	toolbar.complex_tag_requested.connect(_apply_complex_tag)
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(_on_text_edit_changed)
 	text_edit.caret_changed.connect(_on_text_edit_caret_changed)
 	preview_rich_text_label.gui_input.connect(_on_preview_rich_text_label_gui_input)
-	more_tools_button.get_popup().index_pressed.connect(_on_more_tools_index_pressed)
 	view_mode_button.pressed.connect(_on_view_mode_button_pressed)
+
+	toolbar.add_toolbar_button(TagItems.BOLD)
+	toolbar.add_toolbar_button(TagItems.ITALICS)
+	toolbar.add_toolbar_button(TagItems.UNDERLINED)
+	toolbar.add_toolbar_button(TagItems.STRIKETHROUGH)
+	toolbar.add_toolbar_button(TagItems.COLOR)
+	toolbar.add_toolbar_button(TagItems.BGCOLOR)
+	toolbar.add_toolbar_button(TagItems.FONT)
+	toolbar.add_toolbar_button(TagItems.FONT_SIZE)
+	toolbar.add_toolbar_vsep()
+
+	toolbar.add_toolbar_button(TagItems.IMAGE)
+	toolbar.add_toolbar_button(TagItems.URL)
+	toolbar.add_toolbar_vsep()
+
+	toolbar.add_toolbar_button(TagItems.LEFT)
+	toolbar.add_toolbar_button(TagItems.CENTER)
+	toolbar.add_toolbar_button(TagItems.RIGHT)
+	toolbar.add_toolbar_button(TagItems.FILL)
+	toolbar.add_toolbar_vsep()
+
+	toolbar.add_more_tools_menu_item(TagItems.CODE)
+	toolbar.add_more_tools_menu_item(TagItems.DROPCAP)
+	
 	_update_view_mode_button()
-
-	_add_toolbar_button(TagItems.BOLD)
-	_add_toolbar_button(TagItems.ITALICS)
-	_add_toolbar_button(TagItems.UNDERLINED)
-	_add_toolbar_button(TagItems.STRIKETHROUGH)
-	_add_toolbar_button(TagItems.COLOR)
-	_add_toolbar_button(TagItems.BGCOLOR)
-	_add_toolbar_button(TagItems.FONT)
-	_add_toolbar_button(TagItems.FONT_SIZE)
-	_add_toolbar_vsep()
-
-	_add_toolbar_button(TagItems.IMAGE)
-	_add_toolbar_button(TagItems.URL)
-	_add_toolbar_vsep()
-
-	_add_toolbar_button(TagItems.LEFT)
-	_add_toolbar_button(TagItems.CENTER)
-	_add_toolbar_button(TagItems.RIGHT)
-	_add_toolbar_button(TagItems.FILL)
-	_add_toolbar_vsep()
-
-	_add_more_tools_menu_item(TagItems.CODE)
-	_add_more_tools_menu_item(TagItems.DROPCAP)
-
-	toolbar.move_child(more_tools_button, toolbar.get_child_count() - 1)
 	update_theme()
 
 
@@ -111,149 +109,22 @@ func update_theme() -> void:
 
 	var editor_textedit_normal_stylebox := get_theme_stylebox(&"normal", &"TextEdit")
 	preview_rich_text_label.add_theme_stylebox_override(&"normal", editor_textedit_normal_stylebox)
+	view_mode_button.theme_type_variation = &"FlatMenuButton"
 
 	if _view_mode == ViewMode.TABS:
-		var tabs_total_width: float
 		var tab_bar := tab_container.get_tab_bar()
+		var tabs_total_width: float
 		for tab_idx in tab_bar.tab_count:
 			tabs_total_width += tab_bar.get_tab_rect(tab_idx).size.x
-		toolbar_spacer.custom_minimum_size.x = tabs_total_width
+		toolbar.set_spacer_width(tabs_total_width)
 	else:
-		toolbar_spacer.custom_minimum_size.x = 0
+		toolbar.set_spacer_width(0.0)
 
-	for node: Control in toolbar.get_children():
-		if node is Button:
-			node.theme_type_variation = &"FlatMenuButton"
+	toolbar.update_theme()
 
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
 	text_edit.add_theme_constant_override(&"wrap_offset", 0)
-
-
-func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
-	var tag_data = TAG_DATA.get(item)
-	if not tag_data:
-		return
-
-	if not button:
-		button = Button.new()
-		toolbar.add_child(button)
-
-	button.tooltip_text = tag_data.get(&"name", "") + str(" [", tag_data[&"tag"], "]")
-	button.icon = tag_data.get(&"icon")
-	if not button.icon:
-		button.icon = get_theme_icon(
-			tag_data.get(&"editor_icon_name", &""),
-			&"EditorIcons",
-		)
-
-	if not button.icon:
-		button.text = tag_data.get(&"name", "?")
-	var key: Key = tag_data.get(&"default_shortcut", KEY_NONE)
-	if key:
-		var shortcut := Shortcut.new()
-		var key_event := InputEventKey.new()
-		key_event.keycode = key
-		key_event.command_or_control_autoremap = tag_data.get(
-			&"cmd_or_ctrl_autoremap",
-			false,
-		)
-		shortcut.events.append(key_event)
-		button.shortcut = shortcut
-		button.shortcut_context = self
-
-	match tag_data.get(&"editor_type"):
-		TagEditorType.OPTIONS:
-			button.pressed.connect(_open_complex_tag_dialog.bind(item))
-		TagEditorType.COLOR_PICKER:
-			var color_picker_button := _add_twin_color_picker_button(button)
-			button.pressed.connect(
-				func() -> void:
-					button.hide()
-					color_picker_button.show()
-					# deferred for the color_picker_button.position to be updated
-					call_deferred(&"_popup_color_picker", color_picker_button)
-			)
-			color_picker_button.popup_closed.connect(
-				func() -> void:
-					color_picker_button.hide()
-					button.show()
-					if not Input.is_action_just_pressed(&"ui_cancel"):
-						var code := "#" + color_picker_button.color.to_html()
-						_apply_single_value_tag(item, code)
-			)
-		TagEditorType.NONE:
-			button.pressed.connect(_apply_tag.bind(item))
-		_:
-			button.pressed.connect(_apply_tag.bind(item))
-
-
-func _add_twin_color_picker_button(toolbar_button: Button) -> ColorPickerButton:
-	var color_picker_button := ColorPickerButton.new()
-	color_picker_button.icon = toolbar_button.icon # these 2 lines are used
-	color_picker_button.text = toolbar_button.text # to give it a size
-	toolbar_button.add_sibling(color_picker_button)
-	color_picker_button.force_update_transform()
-	color_picker_button.hide()
-	return color_picker_button
-
-
-func _popup_color_picker(color_picker_button: ColorPickerButton) -> void:
-	var popup := color_picker_button.get_popup()
-	var picker := color_picker_button.get_picker()
-	var minsize := popup.get_contents_minimum_size()
-	var viewport_height := color_picker_button.get_viewport_rect().size.y
-
-	popup.reset_size()
-
-	var btn_pos := color_picker_button.get_global_position()
-	var btn_size := color_picker_button.get_size()
-	var show_above := (btn_pos.y + btn_size.y + minsize.y > viewport_height) and (btn_pos.y * 2.0 + btn_size.y > viewport_height)
-
-	var h_offset := (btn_size.x - minsize.x) / 2.0
-	var v_offset := -minsize.y if show_above else btn_size.y
-	popup.set_position(color_picker_button.get_screen_position() + Vector2(h_offset, v_offset))
-	popup.popup()
-
-	if not picker.is_hex_visible() and picker.get_picker_shape() != ColorPicker.PickerShapeType.SHAPE_NONE:
-		pass
-		#picker.set_focus_on_picker_shape.call_deferred()
-	elif DisplayServer.has_hardware_keyboard():
-		pass
-		#var line_edit: LineEdit = CONSTANTS.find_node_by_pattern(picker, {"type": "LineEdit"})
-		#if line_edit:
-		#line_edit.grab_focus()
-
-
-## [param callback_data] must be a array with 2 elements: [ callback (StringName), parameters(Array) ]
-## See [method _on_more_tools_index_pressed]
-func _add_more_tools_menu_item(tag_item: TagItems) -> void:
-	var popup := more_tools_button.get_popup()
-	var tag_data := TAG_DATA[tag_item]
-	var menu_item_idx := popup.item_count
-
-	popup.add_item(tag_data.get(&"name") + str(" [", tag_data[&"tag"], "]"), tag_item)
-
-	var callback: Callable
-	match tag_data.get(&"editor_type"):
-		TagEditorType.OPTIONS:
-			callback = _open_complex_tag_dialog.bind(tag_item)
-		TagEditorType.NONE:
-			callback = _apply_tag.bind(tag_item)
-		_:
-			callback = _apply_tag.bind(tag_item)
-
-	var icon = tag_data.get(&"icon")
-	if not icon and tag_data.has(&"editor_icon_name"):
-		icon = get_theme_icon(tag_data.get(&"editor_icon_name"), &"EditorIcons")
-
-	popup.set_item_metadata(menu_item_idx, callback)
-	if icon:
-		popup.set_item_icon(menu_item_idx, icon)
-
-
-func _add_toolbar_vsep():
-	toolbar.add_child(VSeparator.new())
 
 
 func _update_position_map() -> void:
@@ -351,7 +222,7 @@ func _has_selection_preview() -> bool:
 	return preview_rich_text_label.get_selection_from() != preview_rich_text_label.get_selection_to()
 
 
-func are_selections_equal() -> bool:
+func _are_selections_equal() -> bool:
 	var plain_from := preview_rich_text_label.get_selection_from()
 	var plain_to := preview_rich_text_label.get_selection_to()
 	if -1 in [plain_from, plain_to]:
@@ -403,19 +274,13 @@ func _apply_single_value_tag(item: TagItems, single_value: String) -> void:
 	_insert_tags(open_tag, close_tag)
 
 
-func _apply_complex_tag(item: TagItems, option_line_edits: Dictionary[String, LineEdit]) -> void:
+func _apply_complex_tag(item: TagItems, filled_options: Dictionary[String, String]) -> void:
 	var attrs := ""
 	var tag_data := TAG_DATA[item]
 	var tag := tag_data.get(&"tag")
 	var options := tag_data.get(&"options", [])
 	var required_options := tag_data.get(&"required_options", [])
 	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
-
-	var filled_options: Dictionary[String, String] = { }
-	for option in options:
-		var value: String = option_line_edits[option].text.strip_edges()
-		if not value.is_empty():
-			filled_options[option] = value
 
 	for required in required_options:
 		if not filled_options.has(required):
@@ -503,42 +368,12 @@ func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag:
 	return before == open_tag and after == close_tag
 
 
-func _open_complex_tag_dialog(item: TagItems) -> void:
-	var tag_data: Dictionary = TAG_DATA[item]
-	var tag: String = tag_data[&"tag"]
-	var tag_name: String = tag_data[&"name"]
-	var options: Array = tag_data[&"options"]
-	var placeholders: Dictionary = tag_data.get(&"option_placeholders", { })
-	var tooltips: Dictionary = tag_data.get(&"option_tooltips", { })
-
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "Insert %s Tag" % (tag_name if tag_name else str("[", tag, "]"))
-
-	var grid := GridContainer.new()
-	grid.columns = 2
-	dialog.add_child(grid)
-
-	var line_edits: Dictionary[String, LineEdit] = { }
-	for option in options:
-		var label := Label.new()
-		label.text = option
-		label.tooltip_text = tooltips.get(option, "")
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var line_edit := LineEdit.new()
-		line_edit.placeholder_text = placeholders.get(option, "")
-		line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(label)
-		grid.add_child(line_edit)
-		line_edits[option] = line_edit
-
-	add_child(dialog)
-	dialog.confirmed.connect(
-		func() -> void:
-			_apply_complex_tag(item, line_edits)
-			dialog.queue_free()
-	)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
+func _quote_value_if_needed(value: String) -> String:
+	if not value.is_valid_unicode_identifier():
+		if '"' in value:
+			return "'%s'" % value
+		return '"%s"' % value
+	return value
 
 
 func _set_view_mode(mode: ViewMode) -> void:
@@ -605,11 +440,6 @@ func _on_view_mode_button_pressed() -> void:
 			_set_view_mode(ViewMode.TABS)
 
 
-func _on_more_tools_index_pressed(index: int) -> void:
-	var callback: Callable = more_tools_button.get_popup().get_item_metadata(index)
-	callback.call()
-
-
 func _on_tab_container_tab_changed(tab: int) -> void:
 	if _view_mode != ViewMode.TABS:
 		return
@@ -621,7 +451,7 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 
 
 func _on_text_edit_caret_changed() -> void:
-	if not are_selections_equal():
+	if not _are_selections_equal():
 		# deselect 'cause RTL doesn't allow selection via code
 		preview_rich_text_label.deselect()
 

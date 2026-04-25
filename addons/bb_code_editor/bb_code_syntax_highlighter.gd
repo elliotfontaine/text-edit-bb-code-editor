@@ -16,9 +16,9 @@ func _init() -> void:
 	_tag_re.compile("\\[/?[^\\[\\]\"]*(?:\"[^\"]*\"[^\\[\\]\"]*)*\\]")
 	# Captures tag name right after [ or [/
 	_tagname_re.compile("^\\[/?([a-zA-Z][a-zA-Z0-9_]*)")
-	# Direct value with no key name: e.g. [color=RED] → anchored at opts start
+	# Direct value with no key name: e.g. [color=RED] (anchored at opts start)
 	_single_val_re.compile("^(\\s*=\\s*)(\"[^\"]*\"|[^\\s\\]\"]+)")
-	# Named options: key=value (value may be double-quoted)
+	# Named options: key=value (value may be double-quoted) — e.g. [img width=100 height=200]
 	_opts_re.compile("([a-zA-Z_][a-zA-Z0-9_-]*)(\\s*=\\s*)(\"[^\"]*\"|[^\\s\\]\"]+)")
 
 
@@ -40,7 +40,6 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 		var name_end: int = name_match.get_end() if name_match else 1
 		var opts_str := tag_str.substr(name_end)
 
-		# Single value directly after the tag name, no key — e.g. [color=#ff0000]
 		var direct_val := _single_val_re.search(opts_str)
 		if direct_val:
 			var eq_col := tag_start + name_end + direct_val.get_start(1)
@@ -51,7 +50,6 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 			if val_end < tag_end - 1:
 				colors[val_end] = { "color": color_tag }
 
-		# Named key=value options — e.g. [img width=100 height=200]
 		for opt in _opts_re.search_all(opts_str):
 			var key_col := tag_start + name_end + opt.get_start(1)
 			var val_col := tag_start + name_end + opt.get_start(3)

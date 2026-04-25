@@ -8,6 +8,7 @@ enum ViewMode { TABS, SPLIT_H, SPLIT_V }
 
 const CONSTANTS := preload("uid://bptxjeut4j41a")
 const TagItems := CONSTANTS.TagItems
+const TagEditorType := CONSTANTS.TagEditorType
 const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 
 var expression: bool = false
@@ -17,9 +18,6 @@ var wrap_lines: bool = true
 var _view_mode: ViewMode = ViewMode.TABS
 var _active_split_container: SplitContainer = null
 var _position_map: PackedInt32Array
-
-## Maps each button to its BBCode tag name.
-var _tag_buttons: Dictionary[Button, TagItems] = { }
 
 #@onready var tabs_area: MarginContainer = %MarginContainer
 #@onready var split_area: VBoxContainer = %SplitArea
@@ -54,6 +52,7 @@ func _ready() -> void:
 	_add_toolbar_button(TagItems.UNDERLINED)
 	_add_toolbar_button(TagItems.STRIKETHROUGH)
 	_add_toolbar_button(TagItems.COLOR)
+	_add_toolbar_button(TagItems.BGCOLOR)
 	_add_toolbar_button(TagItems.FONT)
 	_add_toolbar_button(TagItems.FONT_SIZE)
 	_add_toolbar_vsep()
@@ -140,6 +139,7 @@ func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
 			tag_data.get(&"editor_icon_name", &""),
 			&"EditorIcons",
 		)
+
 	if not button.icon:
 		button.text = tag_data.get(&"name", "?")
 	var key: Key = tag_data.get(&"default_shortcut", KEY_NONE)
@@ -155,12 +155,67 @@ func _add_toolbar_button(item: TagItems, button: Button = null) -> void:
 		button.shortcut = shortcut
 		button.shortcut_context = self
 
-	_tag_buttons[button] = item
+	match tag_data.get(&"editor_type"):
+		TagEditorType.OPTIONS:
+			button.pressed.connect(_open_complex_tag_dialog.bind(item))
+		TagEditorType.COLOR_PICKER:
+			var color_picker_button := _add_twin_color_picker_button(button)
+			button.pressed.connect(
+				func() -> void:
+					button.hide()
+					color_picker_button.show()
+					# deferred for the color_picker_button.position to be updated
+					call_deferred(&"_popup_color_picker", color_picker_button)
+			)
+			color_picker_button.popup_closed.connect(
+				func() -> void:
+					color_picker_button.hide()
+					button.show()
+					if not Input.is_action_just_pressed(&"ui_cancel"):
+						var code := "#" + color_picker_button.color.to_html()
+						_apply_single_value_tag(item, code)
+			)
+		TagEditorType.NONE:
+			button.pressed.connect(_apply_tag.bind(item))
+		_:
+			button.pressed.connect(_apply_tag.bind(item))
 
-	if tag_data.get(&"options"):
-		button.pressed.connect(_open_complex_tag_dialog.bind(item))
-	else:
-		button.pressed.connect(_apply_tag.bind(item))
+
+func _add_twin_color_picker_button(toolbar_button: Button) -> ColorPickerButton:
+	var color_picker_button := ColorPickerButton.new()
+	color_picker_button.icon = toolbar_button.icon # these 2 lines are used
+	color_picker_button.text = toolbar_button.text # to give it a size
+	toolbar_button.add_sibling(color_picker_button)
+	color_picker_button.force_update_transform()
+	color_picker_button.hide()
+	return color_picker_button
+
+
+func _popup_color_picker(color_picker_button: ColorPickerButton) -> void:
+	var popup := color_picker_button.get_popup()
+	var picker := color_picker_button.get_picker()
+	var minsize := popup.get_contents_minimum_size()
+	var viewport_height := color_picker_button.get_viewport_rect().size.y
+
+	popup.reset_size()
+
+	var btn_pos := color_picker_button.get_global_position()
+	var btn_size := color_picker_button.get_size()
+	var show_above := (btn_pos.y + btn_size.y + minsize.y > viewport_height) and (btn_pos.y * 2.0 + btn_size.y > viewport_height)
+
+	var h_offset := (btn_size.x - minsize.x) / 2.0
+	var v_offset := -minsize.y if show_above else btn_size.y
+	popup.set_position(color_picker_button.get_screen_position() + Vector2(h_offset, v_offset))
+	popup.popup()
+
+	if not picker.is_hex_visible() and picker.get_picker_shape() != ColorPicker.PickerShapeType.SHAPE_NONE:
+		pass
+		#picker.set_focus_on_picker_shape.call_deferred()
+	elif DisplayServer.has_hardware_keyboard():
+		pass
+		#var line_edit: LineEdit = CONSTANTS.find_node_by_pattern(picker, {"type": "LineEdit"})
+		#if line_edit:
+		#line_edit.grab_focus()
 
 
 ## [param callback_data] must be a array with 2 elements: [ callback (StringName), parameters(Array) ]
@@ -172,11 +227,15 @@ func _add_more_tools_menu_item(tag_item: TagItems) -> void:
 
 	popup.add_item(tag_data.get(&"name") + str(" [", tag_data[&"tag"], "]"), tag_item)
 
-	var callback: Callable = (
-		_open_complex_tag_dialog.bind(tag_item)
-		if tag_data.get(&"options")
-		else _apply_tag.bind(tag_item)
-	)
+	var callback: Callable
+	match tag_data.get(&"editor_type"):
+		TagEditorType.OPTIONS:
+			callback = _open_complex_tag_dialog.bind(tag_item)
+		TagEditorType.NONE:
+			callback = _apply_tag.bind(tag_item)
+		_:
+			callback = _apply_tag.bind(tag_item)
+
 	var icon = tag_data.get(&"icon")
 	if not icon and tag_data.has(&"editor_icon_name"):
 		icon = get_theme_icon(tag_data.get(&"editor_icon_name"), &"EditorIcons")
@@ -329,6 +388,46 @@ func _apply_tag(item: TagItems) -> void:
 				_insert_tags(open_tag, close_tag)
 
 
+func _apply_single_value_tag(item: TagItems, single_value: String) -> void:
+	var tag_data := TAG_DATA[item]
+	var tag := tag_data.get(&"tag")
+	var open_tag = "[%s=%s]" % [tag, single_value]
+	var close_tag := "[/%s]" % tag
+	_insert_tags(open_tag, close_tag)
+
+
+func _apply_complex_tag(item: TagItems, option_line_edits: Dictionary[String, LineEdit]) -> void:
+	var attrs := ""
+	var tag_data := TAG_DATA[item]
+	var tag := tag_data.get(&"tag")
+	var options := tag_data.get(&"options", [])
+	var required_options := tag_data.get(&"required_options", [])
+	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
+
+	var filled_options: Dictionary[String, String] = { }
+	for option in options:
+		var value: String = option_line_edits[option].text.strip_edges()
+		if not value.is_empty():
+			filled_options[option] = value
+
+	for required in required_options:
+		if not filled_options.has(required):
+			push_error("BBCode tag [%s] is missing required option: %s" % [tag, required])
+			return
+
+	var open_tag: String
+	if filled_options.size() == 1 and filled_options.keys().front() in allowed_single_options:
+		var single_value: String = filled_options.values().front()
+		open_tag = "[%s=%s]" % [tag, single_value]
+	else:
+		for option in filled_options:
+			attrs += " %s=%s" % [option, filled_options[option]]
+		open_tag = "[%s%s]" % [tag, attrs]
+
+	var close_tag := "[/%s]" % tag
+	_insert_tags(open_tag, close_tag)
+
+
 func _insert_tags(open_tag: String, close_tag: String) -> void:
 	if text_edit.has_selection():
 		var sel := _get_text_edit_selection()
@@ -435,38 +534,6 @@ func _open_complex_tag_dialog(item: TagItems) -> void:
 	dialog.popup_centered()
 
 
-func _apply_complex_tag(item: TagItems, option_line_edits: Dictionary[String, LineEdit]) -> void:
-	var attrs := ""
-	var tag_data := TAG_DATA[item]
-	var tag := tag_data.get(&"tag")
-	var options := tag_data.get(&"options", [])
-	var required_options := tag_data.get(&"required_options", [])
-	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
-
-	var filled_options: Dictionary[String, String] = { }
-	for option in options:
-		var value: String = option_line_edits[option].text.strip_edges()
-		if not value.is_empty():
-			filled_options[option] = value
-
-	for required in required_options:
-		if not filled_options.has(required):
-			push_error("BBCode tag [%s] is missing required option: %s" % [tag, required])
-			return
-
-	var open_tag: String
-	if filled_options.size() == 1 and filled_options.keys().front() in allowed_single_options:
-		var single_value: String = filled_options.values().front()
-		open_tag = "[%s=%s]" % [tag, single_value]
-	else:
-		for option in filled_options:
-			attrs += " %s=%s" % [option, filled_options[option]]
-		open_tag = "[%s%s]" % [tag, attrs]
-
-	var close_tag := "[/%s]" % tag
-	_insert_tags(open_tag, close_tag)
-
-
 func _set_view_mode(mode: ViewMode) -> void:
 	if _view_mode == mode:
 		return
@@ -529,11 +596,6 @@ func _on_view_mode_button_pressed() -> void:
 			_set_view_mode(ViewMode.SPLIT_V)
 		ViewMode.SPLIT_V:
 			_set_view_mode(ViewMode.TABS)
-
-
-func _on_tag_button_pressed(button: Button) -> void:
-	var item: TagItems = _tag_buttons[button]
-	_apply_tag(item)
 
 
 func _on_more_tools_index_pressed(index: int) -> void:

@@ -7,6 +7,7 @@ enum Tabs { EDIT, PREVIEW }
 enum ViewMode { TABS, SPLIT_H, SPLIT_V }
 
 const CONSTANTS := preload("uid://bptxjeut4j41a")
+const BBCodeSyntaxHighLighter := preload("uid://duaq5ngv3mop5")
 const TagItems := CONSTANTS.TagItems
 const TagEditorType := CONSTANTS.TagEditorType
 const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
@@ -38,7 +39,9 @@ var _position_map: PackedInt32Array
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
-
+	
+	text_edit.syntax_highlighter = BBCodeSyntaxHighLighter.new()
+	
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
 	text_edit.text_changed.connect(_on_text_edit_changed)
 	text_edit.caret_changed.connect(_on_text_edit_caret_changed)

@@ -269,7 +269,7 @@ func _apply_tag(item: TagItems) -> void:
 func _apply_single_value_tag(item: TagItems, single_value: String) -> void:
 	var tag_data := TAG_DATA[item]
 	var tag := tag_data.get(&"tag")
-	var open_tag = "[%s=%s]" % [tag, single_value]
+	var open_tag = "[%s=%s]" % [tag, _quote_value_if_needed(single_value)]
 	var close_tag := "[/%s]" % tag
 	_insert_tags(open_tag, close_tag)
 
@@ -289,11 +289,11 @@ func _apply_complex_tag(item: TagItems, filled_options: Dictionary[String, Strin
 
 	var open_tag: String
 	if filled_options.size() == 1 and filled_options.keys().front() in allowed_single_options:
-		var single_value: String = filled_options.values().front()
+		var single_value: String = _quote_value_if_needed(filled_options.values().front())
 		open_tag = "[%s=%s]" % [tag, single_value]
 	else:
 		for option in filled_options:
-			attrs += " %s=%s" % [option, filled_options[option]]
+			attrs += " %s=%s" % [option, _quote_value_if_needed(filled_options[option])]
 		open_tag = "[%s%s]" % [tag, attrs]
 
 	var close_tag := "[/%s]" % tag

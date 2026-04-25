@@ -12,14 +12,14 @@ var _opts_re := RegEx.new()
 
 
 func _init() -> void:
-	# [^\[\]"]* stops at double quotes so "str]i[ng" doesn't break the tag boundary
-	_tag_re.compile("\\[/?[^\\[\\]\"]*(?:\"[^\"]*\"[^\\[\\]\"]*)*\\]")
+	# [^\[\]"']* stops at quotes so "str]i[ng" or 'str]i[ng' doesn't break the tag boundary
+	_tag_re.compile("\\[/?[^\\[\\]\"']*(?:(?:\"[^\"]*\"|'[^']*')[^\\[\\]\"']*)*\\]")
 	# Captures tag name right after [ or [/
 	_tagname_re.compile("^\\[/?([a-zA-Z][a-zA-Z0-9_]*)")
-	# Direct value with no key name: e.g. [color=RED] (anchored at opts start)
-	_single_val_re.compile("^(\\s*=\\s*)(\"[^\"]*\"|[^\\s\\]\"]+)")
-	# Named options: key=value (value may be double-quoted) — e.g. [img width=100 height=200]
-	_opts_re.compile("([a-zA-Z_][a-zA-Z0-9_-]*)(\\s*=\\s*)(\"[^\"]*\"|[^\\s\\]\"]+)")
+	# Direct value with no key name — e.g. [color=RED]
+	_single_val_re.compile("^(\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\\]\"']+)")
+	# Named options: key=value (value may be double- or single-quoted)
+	_opts_re.compile("([a-zA-Z_][a-zA-Z0-9_-]*)(\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\\]\"']+)")
 
 
 func _get_line_syntax_highlighting(line: int) -> Dictionary:

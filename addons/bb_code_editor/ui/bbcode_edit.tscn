@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cmeq7e05544he"]
+
+[ext_resource type="Script" uid="uid://duaq5ngv3mop5" path="res://addons/bb_code_editor/bb_code_syntax_highlighter.gd" id="1_3wskf"]
+[ext_resource type="Script" uid="uid://ckwd0igikqo2" path="res://addons/bb_code_editor/ui/bbcode_edit.gd" id="1_y5br4"]
+
+[sub_resource type="SyntaxHighlighter" id="SyntaxHighlighter_kldok"]
+script = ExtResource("1_3wskf")
+metadata/_custom_type_script = "uid://duaq5ngv3mop5"
+
+[node name="BBCodeEdit" type="CodeEdit" unique_id=1545271493]
+size_flags_vertical = 3
+deselect_on_focus_loss_enabled = false
+wrap_mode = 1
+syntax_highlighter = SubResource("SyntaxHighlighter_kldok")
+symbol_tooltip_on_hover = true
+code_completion_enabled = true
+code_completion_prefixes = Array[String](["["])
+auto_brace_completion_enabled = true
+auto_brace_completion_highlight_matching = true
+auto_brace_completion_pairs = {
+"[": "]"
+}
+script = ExtResource("1_y5br4")
+metadata/_tab_index = 0
+metadata/_tab_name = "Write"

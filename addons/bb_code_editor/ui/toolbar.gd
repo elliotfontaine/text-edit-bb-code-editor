@@ -31,15 +31,14 @@ func set_spacer_width(width: float) -> void:
 	toolbar_spacer.custom_minimum_size.x = width
 
 
-func add_toolbar_button(item: TagItems, button: Button = null) -> void:
+func add_toolbar_button(item: TagItems) -> void:
 	var tag_data = TAG_DATA.get(item)
 	if not tag_data:
 		return
 
-	if not button:
-		button = Button.new()
-		add_child(button)
-		move_child(more_tools_button, get_child_count() - 1)
+	var button = Button.new()
+	add_child(button)
+	move_child(more_tools_button, get_child_count() - 1)
 
 	button.tooltip_text = tag_data.get(&"name", "") + str(" [", tag_data[&"tag"], "]")
 	button.icon = tag_data.get(&"icon")
@@ -62,7 +61,6 @@ func add_toolbar_button(item: TagItems, button: Button = null) -> void:
 		)
 		shortcut.events.append(key_event)
 		button.shortcut = shortcut
-		button.shortcut_context = self
 
 	match tag_data.get(&"editor_type"):
 		TagEditorType.OPTIONS:
@@ -119,6 +117,7 @@ func add_more_tools_menu_item(tag_item: TagItems) -> void:
 
 func add_toolbar_vsep():
 	add_child(VSeparator.new())
+	move_child(more_tools_button, get_child_count() - 1)
 
 
 func _add_twin_color_picker_button(toolbar_button: Button) -> ColorPickerButton:

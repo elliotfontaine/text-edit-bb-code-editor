@@ -1,4 +1,5 @@
 @tool
+class_name BBCodeSyntaxHighlighter
 extends SyntaxHighlighter
 
 var color_tag := Color(0.4, 0.78, 1.0)

@@ -7,10 +7,10 @@ enum Tabs { EDIT, PREVIEW }
 enum ViewMode { TABS, SPLIT_H, SPLIT_V }
 
 const CONSTANTS := preload("uid://bptxjeut4j41a")
-const BBCodeSyntaxHighLighter := preload("uid://duaq5ngv3mop5")
 const TagItems := CONSTANTS.TagItems
 const TagEditorType := CONSTANTS.TagEditorType
 const Toolbar := preload("uid://cu4aey8xr0dhr")
+const BBCodeEdit := preload("uid://ckwd0igikqo2")
 const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 
 var expression: bool = false
@@ -24,27 +24,25 @@ var _position_map: PackedInt32Array
 @onready var tab_container: TabContainer = %TabContainer
 @onready var v_split_container: VSplitContainer = %VSplitContainer
 @onready var h_split_container: HSplitContainer = %HSplitContainer
-
-@onready var text_edit: TextEdit = %TextEdit
-@onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
-
-# Toolbar and buttons
 @onready var toolbar: Toolbar = %Toolbar
+@onready var bbcode_edit: BBCodeEdit = %BBCodeEdit
+@onready var preview_rich_text_label: RichTextLabel = %PreviewRichTextLabel
 @onready var view_mode_button: Button = %ViewModeButton
 
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
-
-	text_edit.syntax_highlighter = BBCodeSyntaxHighLighter.new()
 	
-	toolbar.tag_requested.connect(_apply_tag)
-	toolbar.single_value_tag_requested.connect(_apply_single_value_tag)
-	toolbar.complex_tag_requested.connect(_apply_complex_tag)
+	toolbar.shortcut_context = self
+	bbcode_edit.shortcut_context = self
+	
+	toolbar.tag_requested.connect(_on_toolbar_tag_requested)
+	toolbar.single_value_tag_requested.connect(_on_toolbar_single_value_tag_requested)
+	toolbar.complex_tag_requested.connect(_on_toolbar_complex_tag_requested)
 	tab_container.tab_changed.connect(_on_tab_container_tab_changed)
-	text_edit.text_changed.connect(_on_text_edit_changed)
-	text_edit.caret_changed.connect(_on_text_edit_caret_changed)
+	bbcode_edit.text_changed.connect(_on_bbcode_edit_changed)
+	bbcode_edit.caret_changed.connect(_on_bbcode_edit_caret_changed)
 	preview_rich_text_label.gui_input.connect(_on_preview_rich_text_label_gui_input)
 	view_mode_button.pressed.connect(_on_view_mode_button_pressed)
 
@@ -76,11 +74,11 @@ func _ready() -> void:
 
 
 func get_text() -> String:
-	return text_edit.text
+	return bbcode_edit.text
 
 
 func set_text(text: String) -> void:
-	text_edit.text = text
+	bbcode_edit.text = text
 	preview_rich_text_label.text = text
 	_update_position_map()
 
@@ -91,17 +89,17 @@ func update_theme() -> void:
 	if expression:
 		font = get_theme_font(&"expression", &"EditorFonts")
 		font_size = get_theme_font_size(&"expression_size", &"EditorFonts")
-		text_edit.syntax_highlighter = GDScriptSyntaxHighlighter.new()
+		bbcode_edit.syntax_highlighter = GDScriptSyntaxHighlighter.new()
 	elif monospaced:
 		font = get_theme_font(&"source", &"EditorFonts")
 		font_size = get_theme_font_size(&"source_size", &"EditorFonts")
 	else:
-		font = get_theme_font(&"font", &"TextEdit")
-		font_size = get_theme_font_size(&"font_size", &"TextEdit")
-	text_edit.add_theme_font_override(&"font", font)
-	text_edit.add_theme_constant_override(&"font_size", font_size)
+		font = get_theme_font(&"font", &"CodeEdit")
+		font_size = get_theme_font_size(&"font_size", &"CodeEdit")
+	bbcode_edit.add_theme_font_override(&"font", font)
+	bbcode_edit.add_theme_constant_override(&"font_size", font_size)
 
-	text_edit.wrap_mode = (
+	bbcode_edit.wrap_mode = (
 		TextEdit.LINE_WRAPPING_BOUNDARY
 		if wrap_lines
 		else TextEdit.LINE_WRAPPING_NONE
@@ -124,11 +122,11 @@ func update_theme() -> void:
 
 	# HARDCODED: find a way to build from editor state
 	preview_rich_text_label.add_theme_constant_override(&"line_separation", 13)
-	text_edit.add_theme_constant_override(&"wrap_offset", 0)
+	bbcode_edit.add_theme_constant_override(&"wrap_offset", 0)
 
 
 func _update_position_map() -> void:
-	var raw_text := text_edit.text
+	var raw_text := bbcode_edit.text
 	var map: PackedInt32Array = []
 	var i := 0
 	while i < raw_text.length():
@@ -154,15 +152,7 @@ func _plain_to_raw_index(plain_index: int) -> int:
 	return _position_map[plain_index]
 
 
-## Returns the (line, col) reached after writing `text` starting at (start_line, start_col).
-func _text_end_pos(text: String, start_line: int, start_col: int) -> Vector2i:
-	var nl := text.rfind("\n")
-	if nl == -1:
-		return Vector2i(start_line, start_col + text.length())
-	return Vector2i(start_line + text.count("\n"), text.length() - nl - 1)
-
-
-## Converts a TextEdit flat character index into a Vector2i(line, column).
+## Converts a BBCodeEdit flat character index into a Vector2i(line, column).
 func _flat_to_line_col(text: String, index: int) -> Vector2i:
 	var line := 0
 	var col := 0
@@ -175,32 +165,21 @@ func _flat_to_line_col(text: String, index: int) -> Vector2i:
 	return Vector2i(line, col)
 
 
-## Syncs a RichTextLabel selection to the TextEdit by converting plain positions to raw positions.
-func _sync_preview_selection_to_text_edit() -> void:
+## Syncs a RichTextLabel selection to the BBCodeEdit by converting plain positions to raw positions.
+func _sync_preview_selection_to_bbcode_edit() -> void:
 	var plain_from := preview_rich_text_label.get_selection_from()
 	var plain_to := preview_rich_text_label.get_selection_to()
 	if plain_from < 0 or plain_to < 0:
 		return
 
-	var raw_text := text_edit.text
+	var raw_text := bbcode_edit.text
 	var raw_from := _plain_to_raw_index(plain_from)
 	var raw_to := _plain_to_raw_index(plain_to) + 1
 
 	var from_pos := _flat_to_line_col(raw_text, raw_from)
 	var to_pos := _flat_to_line_col(raw_text, raw_to)
 
-	text_edit.select(from_pos.x, from_pos.y, to_pos.x, to_pos.y)
-
-
-## Returns selection bounds as a dictionary.
-func _get_text_edit_selection() -> Dictionary:
-	return {
-		&"text": text_edit.get_selected_text(),
-		&"from_line": text_edit.get_selection_from_line(),
-		&"from_col": text_edit.get_selection_from_column(),
-		&"to_line": text_edit.get_selection_to_line(),
-		&"to_col": text_edit.get_selection_to_column(),
-	}
+	bbcode_edit.select(from_pos.x, from_pos.y, to_pos.x, to_pos.y)
 
 
 func _get_preview_selection() -> Dictionary:
@@ -211,10 +190,10 @@ func _get_preview_selection() -> Dictionary:
 	}
 
 
-func _has_selection_text_edit() -> bool:
+func _has_selection_bbcode_edit() -> bool:
 	return (
-		text_edit.get_selection_from_line() != text_edit.get_selection_to_line()
-		or text_edit.get_selection_from_column() != text_edit.get_selection_to_column()
+		bbcode_edit.get_selection_from_line() != bbcode_edit.get_selection_to_line()
+		or bbcode_edit.get_selection_from_column() != bbcode_edit.get_selection_to_column()
 	)
 
 
@@ -226,154 +205,16 @@ func _are_selections_equal() -> bool:
 	var plain_from := preview_rich_text_label.get_selection_from()
 	var plain_to := preview_rich_text_label.get_selection_to()
 	if -1 in [plain_from, plain_to]:
-		return not _has_selection_text_edit()
-	var raw_text := text_edit.text
+		return not _has_selection_bbcode_edit()
+	var raw_text := bbcode_edit.text
 	var from_pos := _flat_to_line_col(raw_text, _plain_to_raw_index(plain_from))
 	var to_pos := _flat_to_line_col(raw_text, _plain_to_raw_index(plain_to) + 1)
 	return (
-		text_edit.get_selection_from_line() == from_pos.x
-		and text_edit.get_selection_from_column() == from_pos.y
-		and text_edit.get_selection_to_line() == to_pos.x
-		and text_edit.get_selection_to_column() == to_pos.y
+		bbcode_edit.get_selection_from_line() == from_pos.x
+		and bbcode_edit.get_selection_from_column() == from_pos.y
+		and bbcode_edit.get_selection_to_line() == to_pos.x
+		and bbcode_edit.get_selection_to_column() == to_pos.y
 	)
-
-
-## Replaces the current selection with new text as a single undo operation.
-func _replace_selection(new_text: String) -> void:
-	text_edit.begin_complex_operation()
-	text_edit.delete_selection()
-	text_edit.insert_text_at_caret(new_text)
-	text_edit.end_complex_operation()
-
-
-func _apply_tag(item: TagItems) -> void:
-	var tag: String = TAG_DATA[item].get(&"tag")
-	var open_tag := "[%s]" % tag
-	var close_tag := "[/%s]" % tag
-
-	if _view_mode != ViewMode.TABS or tab_container.current_tab == Tabs.EDIT:
-		if _has_surrounding_tags(open_tag, close_tag):
-			_remove_tags(open_tag, close_tag)
-		else:
-			_insert_tags(open_tag, close_tag)
-		text_edit.grab_focus()
-	else:
-		if preview_rich_text_label.get_selection_from() != -1:
-			_sync_preview_selection_to_text_edit()
-			if _has_surrounding_tags(open_tag, close_tag):
-				_remove_tags(open_tag, close_tag)
-			else:
-				_insert_tags(open_tag, close_tag)
-
-
-func _apply_single_value_tag(item: TagItems, single_value: String) -> void:
-	var tag_data := TAG_DATA[item]
-	var tag := tag_data.get(&"tag")
-	var open_tag = "[%s=%s]" % [tag, _quote_value_if_needed(single_value)]
-	var close_tag := "[/%s]" % tag
-	_insert_tags(open_tag, close_tag)
-
-
-func _apply_complex_tag(item: TagItems, filled_options: Dictionary[String, String]) -> void:
-	var attrs := ""
-	var tag_data := TAG_DATA[item]
-	var tag := tag_data.get(&"tag")
-	var options := tag_data.get(&"options", [])
-	var required_options := tag_data.get(&"required_options", [])
-	var allowed_single_options := tag_data.get(&"allowed_single_options", [])
-
-	for required in required_options:
-		if not filled_options.has(required):
-			push_error("BBCode tag [%s] is missing required option: %s" % [tag, required])
-			return
-
-	var open_tag: String
-	if filled_options.size() == 1 and filled_options.keys().front() in allowed_single_options:
-		var single_value: String = _quote_value_if_needed(filled_options.values().front())
-		open_tag = "[%s=%s]" % [tag, single_value]
-	else:
-		for option in filled_options:
-			attrs += " %s=%s" % [option, _quote_value_if_needed(filled_options[option])]
-		open_tag = "[%s%s]" % [tag, attrs]
-
-	var close_tag := "[/%s]" % tag
-	_insert_tags(open_tag, close_tag)
-
-
-func _insert_tags(open_tag: String, close_tag: String) -> void:
-	if text_edit.has_selection():
-		var sel := _get_text_edit_selection()
-		_replace_selection(open_tag + sel.text + close_tag)
-		text_edit.select(
-			sel.from_line,
-			sel.from_col + open_tag.length(),
-			sel.to_line,
-			sel.to_col + (open_tag.length() if sel.from_line == sel.to_line else 0),
-		)
-	else:
-		var caret_line := text_edit.get_caret_line()
-		var caret_col := text_edit.get_caret_column()
-		text_edit.insert_text_at_caret(open_tag + close_tag)
-		text_edit.set_caret_line(caret_line)
-		text_edit.set_caret_column(caret_col + open_tag.length())
-
-
-func _remove_tags(open_tag: String, close_tag: String) -> void:
-	var sel := _get_text_edit_selection()
-	var selected: String = sel.text
-
-	# If selection includes the tags, strip them from the content.
-	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
-		var inner := selected.substr(
-			open_tag.length(),
-			selected.length() - open_tag.length() - close_tag.length(),
-		)
-		_replace_selection(inner)
-		var end := _text_end_pos(inner, sel.from_line, sel.from_col)
-		text_edit.select(sel.from_line, sel.from_col, end.x, end.y)
-		return
-
-	# Tags are outside the selection: expand, delete, reinsert inner text.
-	var expanded_from_col: int = sel.from_col - open_tag.length()
-	text_edit.select(
-		sel.from_line,
-		expanded_from_col,
-		sel.to_line,
-		sel.to_col + close_tag.length(),
-	)
-	_replace_selection(selected)
-	var end := _text_end_pos(selected, sel.from_line, expanded_from_col)
-	text_edit.select(sel.from_line, expanded_from_col, end.x, end.y)
-
-
-func _has_surrounding_tags(open_tag: String, close_tag: String) -> bool:
-	var selected := text_edit.get_selected_text()
-	if selected.begins_with(open_tag) and selected.ends_with(close_tag):
-		return true
-	var sel := _get_text_edit_selection()
-	return _surrounding_tags_match(sel, open_tag, close_tag)
-
-
-func _surrounding_tags_match(selection: Dictionary, open_tag: String, close_tag: String) -> bool:
-	var line_before = text_edit.get_line(selection.from_line)
-	if selection.from_col < open_tag.length():
-		return false
-	var before := line_before.substr(selection.from_col - open_tag.length(), open_tag.length())
-
-	var line_after := text_edit.get_line(selection.to_line)
-	if selection.to_col + close_tag.length() > line_after.length():
-		return false
-	var after := line_after.substr(selection.to_col, close_tag.length())
-
-	return before == open_tag and after == close_tag
-
-
-func _quote_value_if_needed(value: String) -> String:
-	if not value.is_valid_unicode_identifier():
-		if '"' in value:
-			return "'%s'" % value
-		return '"%s"' % value
-	return value
 
 
 func _set_view_mode(mode: ViewMode) -> void:
@@ -383,7 +224,7 @@ func _set_view_mode(mode: ViewMode) -> void:
 	_view_mode = mode
 
 	if mode == ViewMode.TABS:
-		text_edit.reparent(tab_container, false)
+		bbcode_edit.reparent(tab_container, false)
 		preview_rich_text_label.reparent(tab_container, false)
 		tab_container.set_tab_title(0, "Write")
 		tab_container.set_tab_title(1, "Preview")
@@ -397,12 +238,12 @@ func _set_view_mode(mode: ViewMode) -> void:
 			v_split_container if mode == ViewMode.SPLIT_V else h_split_container
 		)
 
-		for text_view in [text_edit, preview_rich_text_label]:
+		for text_view in [bbcode_edit, preview_rich_text_label]:
 			text_view.reparent(_active_split_container, false)
 			text_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			text_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			text_view.show()
-		preview_rich_text_label.text = text_edit.text
+		preview_rich_text_label.text = bbcode_edit.text
 
 		for container in [v_split_container, h_split_container, tab_container]:
 			container.hide()
@@ -424,9 +265,9 @@ func _update_view_mode_button() -> void:
 	view_mode_button.icon = get_theme_icon(icon_name, &"EditorIcons")
 
 
-func _on_text_edit_changed() -> void:
+func _on_bbcode_edit_changed() -> void:
 	text_changed.emit()
-	preview_rich_text_label.text = text_edit.text
+	preview_rich_text_label.text = bbcode_edit.text
 	_update_position_map()
 
 
@@ -445,19 +286,41 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 		return
 	match tab:
 		Tabs.PREVIEW:
-			preview_rich_text_label.text = text_edit.text
+			preview_rich_text_label.text = bbcode_edit.text
 		Tabs.EDIT:
-			_sync_preview_selection_to_text_edit()
+			_sync_preview_selection_to_bbcode_edit()
+			bbcode_edit.grab_focus()
 
 
-func _on_text_edit_caret_changed() -> void:
+func _on_bbcode_edit_caret_changed() -> void:
 	if not _are_selections_equal():
 		# deselect 'cause RTL doesn't allow selection via code
 		preview_rich_text_label.deselect()
+
+
+func _on_toolbar_tag_requested(item: TagItems) -> void:
+	_sync_preview_selection_to_bbcode_edit()
+	bbcode_edit.apply_tag(item)
+	if bbcode_edit.is_visible_in_tree():
+		bbcode_edit.grab_focus()
+
+
+func _on_toolbar_single_value_tag_requested(item: TagItems, value: String) -> void:
+	_sync_preview_selection_to_bbcode_edit()
+	bbcode_edit.apply_single_value_tag(item, value)
+	if bbcode_edit.is_visible_in_tree():
+		bbcode_edit.grab_focus()
+
+
+func _on_toolbar_complex_tag_requested(item: TagItems, options: Dictionary[String, String]) -> void:
+	_sync_preview_selection_to_bbcode_edit()
+	bbcode_edit.apply_complex_tag(item, options)
+	if bbcode_edit.is_visible_in_tree():
+		bbcode_edit.grab_focus()
 
 
 func _on_preview_rich_text_label_gui_input(event: InputEvent) -> void:
 	if _view_mode == ViewMode.TABS:
 		return
 	elif _has_selection_preview():
-		_sync_preview_selection_to_text_edit()
+		_sync_preview_selection_to_bbcode_edit()

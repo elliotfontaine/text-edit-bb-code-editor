@@ -232,6 +232,15 @@ const TAG_DATA: Dictionary[TagItems, Dictionary] = {
 }
 
 
+static func get_tag_to_item_dict() -> Dictionary[String, TagItems]:
+	var dict: Dictionary[String, TagItems]
+	for item in TAG_DATA:
+		var tag := TAG_DATA[item].get(&"tag")
+		if tag:
+			dict[tag] = item
+	return dict
+
+
 # Edited from Godot-Debloat-Array
 # MIT License - Copyright (c) 2025 Hamidreza Zamanian (zmn-hamid)
 # https://github.com/zmn-hamid/Godot-Debloat-Array

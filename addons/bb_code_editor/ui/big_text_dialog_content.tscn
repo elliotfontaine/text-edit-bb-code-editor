@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cao25yathangi" path="res://addons/bb_code_editor/ui/big_text_dialog_content.gd" id="1_ccl51"]
 [ext_resource type="PackedScene" uid="uid://ba58cw67vhltv" path="res://addons/bb_code_editor/ui/toolbar.tscn" id="2_co8fo"]
+[ext_resource type="PackedScene" uid="uid://cmeq7e05544he" path="res://addons/bb_code_editor/ui/bbcode_edit.tscn" id="2_q2dsy"]
 [ext_resource type="Texture2D" uid="uid://btl3nh2x22nrp" path="res://addons/bb_code_editor/assets/NodeWarning.svg" id="10_72ejs"]
 
 [sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_ccl51"]
@@ -22,22 +23,17 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-current_tab = 0
+current_tab = 1
 tab_0/title = "Write"
 tab_1/title = "Preview"
 
-[node name="TextEdit" type="TextEdit" parent="MarginContainer/TabContainer" unique_id=596215691]
+[node name="BBCodeEdit" parent="MarginContainer/TabContainer" unique_id=1545271493 instance=ExtResource("2_q2dsy")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
-size_flags_vertical = 3
-deselect_on_focus_loss_enabled = false
-wrap_mode = 1
-metadata/_tab_index = 0
-metadata/_tab_name = "Write"
 
 [node name="PreviewRichTextLabel" type="RichTextLabel" parent="MarginContainer/TabContainer" unique_id=1765603693]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2

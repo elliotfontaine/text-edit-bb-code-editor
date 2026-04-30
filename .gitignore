@@ -5,3 +5,5 @@
 addons/kenyoni
 addons/zylann.editor_debugger
 addons/editor_theme_explorer
+
+.vscode/

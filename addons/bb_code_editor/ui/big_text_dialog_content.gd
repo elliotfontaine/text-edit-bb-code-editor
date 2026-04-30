@@ -7,11 +7,11 @@ enum Tabs { EDIT, PREVIEW }
 enum ViewMode { TABS, SPLIT_H, SPLIT_V }
 
 const CONSTANTS := preload("uid://bptxjeut4j41a")
-const TagItems := CONSTANTS.TagItems
-const TagEditorType := CONSTANTS.TagEditorType
+const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
+
 const Toolbar := preload("uid://cu4aey8xr0dhr")
 const BBCodeEdit := preload("uid://ckwd0igikqo2")
-const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
+const TagItems := CONSTANTS.TagItems
 
 var expression: bool = false
 var monospaced: bool = false
@@ -69,7 +69,7 @@ func _ready() -> void:
 	toolbar.add_more_tools_menu_item(TagItems.CODE)
 	toolbar.add_more_tools_menu_item(TagItems.DROPCAP)
 	
-	_update_view_mode_button()
+	_set_view_mode(ViewMode.SPLIT_H)
 	update_theme()
 
 

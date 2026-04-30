@@ -229,7 +229,31 @@ const TAG_DATA: Dictionary[TagItems, Dictionary] = {
 			"margins": "Space around the drop cap (left,top,right,bottom)",
 		},
 	},
+	TagItems.HINT: {
+		&"tag": "hint",
+		&"name": "Hint",
+		&"editor_type": TagEditorType.OPTIONS,
+		&"editor_icon_name": &"Popup",
+		&"options": ["tooltip_text"],
+		&"required_options": ["tooltip_text"],
+		&"allowed_single_options": ["tooltip_text"],
+	},
 }
+
+
+static func is_always_single_option(item: TagItems) -> bool:
+	var data := TAG_DATA[item]
+
+	if data[&"editor_type"] == TagEditorType.COLOR_PICKER:
+		return true
+
+	var options: Array = data.get(&"options", [])
+	if not options.size() == 1:
+		return false
+
+	var required_options: Array = data.get(&"required_options", [])
+	var allowed_single_options: Array = data.get(&"allowed_single_options", [])
+	return options == required_options and options == allowed_single_options
 
 
 static func get_tag_to_item_dict() -> Dictionary[String, TagItems]:

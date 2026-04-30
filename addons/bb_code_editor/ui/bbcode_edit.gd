@@ -5,14 +5,52 @@ const CONSTANTS := preload("uid://bptxjeut4j41a")
 const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 const TagItems := CONSTANTS.TagItems
 
+var _tag_to_item: Dictionary[String, TagItems]
+
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() == self:
 		return
 
+	_tag_to_item = CONSTANTS.get_tag_to_item_dict()
+
 	#syntax_highlighter = BBCodeSyntaxHighLighter.new() # Set from inspector
-	code_completion_requested.connect(_on_code_completion_requested)
+	text_changed.connect(_text_changed)
 	symbol_hovered.connect(_on_symbol_hovered)
+	caret_changed.connect(_line_col_changed)
+
+	#func _handle_unicode_input(unicode_char: int, caret_idx: int) -> void:
+	#prints(unicode_char, caret_idx)
+
+
+func _request_code_completion(force: bool) -> void:
+	for item: TagItems in TAG_DATA:
+		var data := TAG_DATA[item]
+		var display_text := "%s (%s)" % [data[&"tag"], data[&"name"]]
+		var insert_text: String = data[&"tag"]
+		if CONSTANTS.is_always_single_option(item):
+			insert_text += '=""'
+
+		add_code_completion_option(
+			CodeEdit.KIND_PLAIN_TEXT,
+			display_text,
+			insert_text,
+			BBCodeSyntaxHighlighter.COLOR_TAG,
+			data.get(&"icon"),
+			item,
+		)
+	update_code_completion_options(true)
+
+	#func _confirm_code_completion(replace: bool) -> void:
+	#var opt := get_code_completion_option(get_code_completion_selected_index())
+	#is_in_string()
+	#get_delimiter_end_position()
+	#insert_text_at_caret(opt["insert_text"])
+
+
+## Returns a String text with the word at line, column
+func get_word(line: int, column: int) -> String:
+	return get_word_at_pos(get_pos_at_line_column(line, column))
 
 
 ## Returns selection bounds as a dictionary.
@@ -27,10 +65,10 @@ func get_selection() -> Dictionary:
 
 
 ## Replaces the current selection with new text as a single undo operation.
-func replace_selection(new_text: String) -> void:
+func replace_selection(new_text: String, caret_index: int = -1) -> void:
 	begin_complex_operation()
-	delete_selection()
-	insert_text_at_caret(new_text)
+	delete_selection(caret_index)
+	insert_text_at_caret(new_text, caret_index)
 	end_complex_operation()
 
 
@@ -162,9 +200,23 @@ func _text_end_pos(text: String, start_line: int, start_col: int) -> Vector2i:
 	return Vector2i(start_line + text.count("\n"), text.length() - nl - 1)
 
 
-func _on_code_completion_requested() -> void:
-	pass # Replace with function body.
+func _line_col_changed() -> void:
+	pass
+
+
+func _text_changed() -> void:
+	pass
 
 
 func _on_symbol_hovered(symbol: String, line: int, column: int) -> void:
-	pass # Replace with function body.
+	if symbol in _tag_to_item:
+		var item: TagItems = _tag_to_item[symbol]
+		var data := TAG_DATA[item]
+		prints(symbol, data.get(&"options"), line, column)
+#
+#
+#func _get_tooltip(at_position: Vector2) -> String:
+##code_edit.get_line_column_at_pos()
+##print(code_edit.get_text_for_symbol_lookup())
+#tooltip_text = "My Tooltip Text"
+#return "My Tooltip"

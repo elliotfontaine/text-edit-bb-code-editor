@@ -2,9 +2,9 @@
 class_name BBCodeSyntaxHighlighter
 extends SyntaxHighlighter
 
-var color_tag := Color(0.4, 0.78, 1.0)
-var color_key_equals := Color(0.98, 0.78, 0.28)
-var color_value := Color(0.56, 0.95, 0.56)
+const COLOR_TAG := Color(0.4, 0.78, 1.0)
+const COLOR_KEY_EQUALS := Color(0.98, 0.78, 0.28)
+const COLOR_VALUE := Color(0.56, 0.95, 0.56)
 
 var _tag_re := RegEx.new()
 var _tagname_re := RegEx.new()
@@ -35,7 +35,7 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 		var tag_end := tag_match.get_end()
 		var tag_str := tag_match.get_string()
 
-		colors[tag_start] = { "color": color_tag }
+		colors[tag_start] = { "color": COLOR_TAG }
 
 		var name_match := _tagname_re.search(tag_str)
 		var name_end: int = name_match.get_end() if name_match else 1
@@ -46,21 +46,21 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 			var eq_col := tag_start + name_end + direct_val.get_start(1)
 			var val_col := tag_start + name_end + direct_val.get_start(2)
 			var val_end := tag_start + name_end + direct_val.get_end(2)
-			colors[eq_col] = { "color": color_key_equals }
-			colors[val_col] = { "color": color_value }
+			colors[eq_col] = { "color": COLOR_KEY_EQUALS }
+			colors[val_col] = { "color": COLOR_VALUE }
 			if val_end < tag_end - 1:
-				colors[val_end] = { "color": color_tag }
+				colors[val_end] = { "color": COLOR_TAG }
 
 		for opt in _opts_re.search_all(opts_str):
 			var key_col := tag_start + name_end + opt.get_start(1)
 			var val_col := tag_start + name_end + opt.get_start(3)
 			var val_end := tag_start + name_end + opt.get_end(3)
-			colors[key_col] = { "color": color_key_equals }
-			colors[val_col] = { "color": color_value }
+			colors[key_col] = { "color": COLOR_KEY_EQUALS }
+			colors[val_col] = { "color": COLOR_VALUE }
 			if val_end < tag_end - 1:
-				colors[val_end] = { "color": color_tag }
+				colors[val_end] = { "color": COLOR_TAG }
 
-		colors[tag_end - 1] = { "color": color_tag }
+		colors[tag_end - 1] = { "color": COLOR_TAG }
 
 		if tag_end < text.length():
 			colors[tag_end] = { "color": default_color }

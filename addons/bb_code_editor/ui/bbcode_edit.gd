@@ -6,6 +6,7 @@ const TAG_DATA: Dictionary[TagItems, Dictionary] = CONSTANTS.TAG_DATA
 const TagItems := CONSTANTS.TagItems
 
 var _tag_to_item: Dictionary[String, TagItems]
+var _parser := BBCodeParser.new()
 
 
 func _ready() -> void:
@@ -19,16 +20,23 @@ func _ready() -> void:
 	symbol_hovered.connect(_on_symbol_hovered)
 	caret_changed.connect(_line_col_changed)
 
-	#func _handle_unicode_input(unicode_char: int, caret_idx: int) -> void:
-	#prints(unicode_char, caret_idx)
-
 
 func _request_code_completion(force: bool) -> void:
+	var col := get_caret_column()
+	var line_text := get_line(get_caret_line())
+	var is_closing := false
+
+	var tags := _parser.parse_line(line_text)
+	var context := _parser.find_slot(tags, col, line_text)
+	if not context.slot == BBCodeParser.Slot.TAG_NAME:
+		return
+
+	is_closing = context.tag.is_closing
 	for item: TagItems in TAG_DATA:
 		var data := TAG_DATA[item]
-		var display_text := "%s (%s)" % [data[&"tag"], data[&"name"]]
-		var insert_text: String = data[&"tag"]
-		if CONSTANTS.is_always_single_option(item):
+		var insert_text: String = ("/" if is_closing else "") + data[&"tag"]
+		var display_text := "%s (%s)" % [insert_text, data[&"name"]]
+		if not is_closing and CONSTANTS.is_always_single_option(item):
 			insert_text += '=""'
 
 		add_code_completion_option(
@@ -40,12 +48,6 @@ func _request_code_completion(force: bool) -> void:
 			item,
 		)
 	update_code_completion_options(true)
-
-	#func _confirm_code_completion(replace: bool) -> void:
-	#var opt := get_code_completion_option(get_code_completion_selected_index())
-	#is_in_string()
-	#get_delimiter_end_position()
-	#insert_text_at_caret(opt["insert_text"])
 
 
 ## Returns a String text with the word at line, column
@@ -201,7 +203,7 @@ func _text_end_pos(text: String, start_line: int, start_col: int) -> Vector2i:
 
 
 func _line_col_changed() -> void:
-	pass
+	request_code_completion()
 
 
 func _text_changed() -> void:
@@ -213,10 +215,3 @@ func _on_symbol_hovered(symbol: String, line: int, column: int) -> void:
 		var item: TagItems = _tag_to_item[symbol]
 		var data := TAG_DATA[item]
 		prints(symbol, data.get(&"options"), line, column)
-#
-#
-#func _get_tooltip(at_position: Vector2) -> String:
-##code_edit.get_line_column_at_pos()
-##print(code_edit.get_text_for_symbol_lookup())
-#tooltip_text = "My Tooltip Text"
-#return "My Tooltip"

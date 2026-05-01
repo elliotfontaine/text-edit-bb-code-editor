@@ -83,4 +83,5 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 tooltip_text = "Change Split Mode"
+theme_type_variation = &"FlatMenuButton"
 icon = SubResource("PlaceholderTexture2D_ccl51")

@@ -28,6 +28,7 @@ func _request_code_completion(force: bool) -> void:
 
 	var tags := _parser.parse_line(line_text)
 	var context := _parser.find_slot(tags, col, line_text)
+	prints(BBCodeParser.Slot.keys()[context.slot], context.tag.is_closing if context.tag else "")
 	if not context.slot == BBCodeParser.Slot.TAG_NAME:
 		return
 
@@ -36,6 +37,10 @@ func _request_code_completion(force: bool) -> void:
 		var data := TAG_DATA[item]
 		var insert_text: String = ("/" if is_closing else "") + data[&"tag"]
 		var display_text := "%s (%s)" % [insert_text, data[&"name"]]
+		var icon := data.get(&"icon")
+		var editor_icon_name := data.get(&"editor_icon_name")
+		if editor_icon_name:
+			icon = get_theme_icon(editor_icon_name, &"EditorIcons")
 		if not is_closing and CONSTANTS.is_always_single_option(item):
 			insert_text += '=""'
 
@@ -44,7 +49,7 @@ func _request_code_completion(force: bool) -> void:
 			display_text,
 			insert_text,
 			BBCodeSyntaxHighlighter.COLOR_TAG,
-			data.get(&"icon"),
+			icon,
 			item,
 		)
 	update_code_completion_options(true)
